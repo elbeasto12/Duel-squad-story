@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0b0d17" />
+  <title>Duel Squad: Story Mode</title>
+  <style>
+    :root {
+      --bg-deep: #0b0d17;
+      --bg-panel: rgba(11, 18, 36, 0.94);
+      --border: rgba(56, 189, 248, 0.28);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #f5b942;
+      --cyan: #22d3ee;
+      --purple: #a855f7;
+      --rose: #f43f5e;
+      --green: #22c55e;
+      --blue: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(168, 85, 247, 0.22), transparent 38%),
+        radial-gradient(circle at 82% 14%, rgba(56, 189, 248, 0.22), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(244, 63, 94, 0.16), transparent 44%),
+        var(--bg-deep);
+      color: var(--text);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+    }
+
+    .hidden { display: none !important; }
+
+    .btn {
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.92);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.active-gold { border-color: var(--gold); background: rgba(245, 185, 66, 0.22); color: #fde68a; }
+    .btn.active-cyan { border-color: var(--cyan); background: rgba(34, 211, 238, 0.22); color: #a5f3fc; }
+    .btn.active-green { border-color: var(--green); background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    .btn.danger { border-color: rgba(244, 63, 94, 0.55); background: rgba(127, 29, 29, 0.35); color: #fecdd3; }
+
+    .enter-btn {
+      font-size: 14px; font-weight: 900; letter-spacing: 0.06em;
+      padding: 11px 22px; border: none; border-radius: 14px;
+      background: linear-gradient(90deg, #f59e0b, #fde047, #f59e0b);
+      color: #0f172a; cursor: pointer;
+      box-shadow: 0 0 22px rgba(245, 185, 66, 0.48);
+    }
+    .enter-btn:active { transform: scale(0.96); }
+    .enter-btn:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+
+    /* Story Hub / Start Screen */
+    #storyScreen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 12px 24px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .title-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(245, 185, 66, 0.45);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .main-title {
+      font-size: clamp(24px, 5.5vw, 40px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-align: center;
+      background: linear-gradient(90deg, #fde68a, #ffffff, #67e8f9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.05;
+    }
+
+    .sub-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin: 2px 0 8px;
+      text-align: center;
+    }
+
+    .resource-bar {
+      width: 100%;
+      max-width: 1060px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .res-chips { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .res-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+    }
+    .res-chip.gold { border-color: var(--gold); color: #fde68a; }
+    .res-chip.cyan { border-color: var(--cyan); color: #67e8f9; }
+    .res-chip.purple { border-color: var(--purple); color: #d8b4fe; }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid rgba(100, 116, 139, 0.35);
+    }
+    .mode-tab {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .mode-tab.active {
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(124, 58, 237, 0.45);
+    }
+
+    .panel-wrap {
+      width: 100%;
+      max-width: 1060px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(71, 85, 105, 0.55);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fde68a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 680px) { .starter-grid { grid-template-columns: 1fr; } }
+    .starter-card {
+      background: linear-gradient(155deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+      border: 2px solid rgba(100, 116, 139, 0.5);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .starter-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .starter-card .s-art { width: 64px; height: 64px; margin: 0 auto; }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 720px) { .stage-grid { grid-template-columns: 1fr; } }
+
+    .stage-card {
+      background: rgba(30, 41, 59, 0.78);
+      border: 1.5px solid rgba(100, 116, 139, 0.45);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .stage-card.cleared { border-color: rgba(34, 197, 94, 0.6); background: rgba(20, 83, 45, 0.22); }
+    .stage-card.locked { opacity: 0.52; }
+    .stage-card.boss { border-color: rgba(245, 185, 66, 0.6); }
+
+    .squad-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 680px) { .squad-grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 820px) { .roster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .mini-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1.5px solid rgba(100, 116, 139, 0.45);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+    }
+    .mini-card.in-squad { border-color: var(--gold); box-shadow: 0 0 12px rgba(245, 185, 66, 0.28); }
+    .mini-card-head { display: flex; align-items: center; gap: 8px; }
+    .mini-art { width: 38px; height: 38px; flex-shrink: 0; border-radius: 8px; overflow: hidden; }
+    .mini-art svg { width: 100%; height: 100%; display: block; }
+
+    .tree-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 820px) { .tree-grid { grid-template-columns: 1fr; } }
+    .tree-col {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(100, 116, 139, 0.45);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .trait-node {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1.5px solid rgba(100, 116, 139, 0.4);
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .trait-node.unlocked { border-color: var(--green); background: rgba(20, 83, 45, 0.35); }
+    .trait-node.capstone { border-color: var(--gold); }
+    .trait-node.capstone.unlocked { background: rgba(245, 185, 66, 0.24); }
+
+    /* Battle Screen (preserved from v4.9) */
+    #battleScreen {
+      width: 100%; height: 100%; max-width: 1060px; margin: 0 auto;
+      padding: 8px 8px 12px; display: flex; flex-direction: column; gap: 8px; justify-content: space-between; position: relative;
+    }
+    .hud-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 14px; padding: 6px 10px; z-index: 20;
+    }
+    .hud-left, .hud-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .turn-chip { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 0.05em; padding: 0 5px; }
+    #battleLog { flex: 1; text-align: center; font-size: 12px; font-weight: 700; color: #a5f3fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 6px; }
+
+    #arenaStage {
+      flex: 1; position: relative; display: flex; flex-direction: column; justify-content: center;
+      min-height: 0; perspective: 900px; overflow: hidden; border-radius: 20px;
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      background: radial-gradient(ellipse at 50% 60%, rgba(14, 165, 233, 0.14), rgba(11, 13, 23, 0.96) 72%);
+      transition: transform 0.28s ease;
+    }
+    #arenaStage.cam-zoom { transform: scale(1.03); }
+    #arenaStage.holo-mirror { filter: hue-rotate(180deg) saturate(1.2); }
+
+    .holo-floor {
+      position: absolute; left: -10%; right: -10%; bottom: -30%; height: 85%;
+      transform: rotateX(48deg); transform-origin: center bottom;
+      background-image:
+        linear-gradient(rgba(34, 211, 238, 0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.18) 1px, transparent 1px);
+      background-size: 40px 40px;
+      box-shadow: inset 0 0 80px rgba(11, 13, 23, 0.95);
+      pointer-events: none;
+    }
+
+    @keyframes floatMote {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      25% { opacity: 0.75; }
+      75% { opacity: 0.45; }
+      100% { transform: translateY(-110px) translateX(18px); opacity: 0; }
+    }
+    .mote { position: absolute; width: 4px; height: 4px; border-radius: 999px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); pointer-events: none; animation: floatMote 4.5s infinite linear; }
+
+    .arena-rows { position: relative; z-index: 10; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 8px 10px; height: 100%; }
+    .row-header { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 0 4px; }
+    .squad-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; align-items: center; }
+    @media (max-width: 600px) { .squad-grid { gap: 4px; } }
+
+    .vs-divider { display: flex; align-items: center; justify-content: center; position: relative; height: 22px; }
+    .vs-line { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.6), transparent); }
+    #turnIndicator { position: absolute; padding: 2px 12px; border-radius: 999px; background: rgba(15, 23, 42, 0.96); border: 1px solid rgba(245, 185, 66, 0.65); color: #fde68a; font-size: 10px; font-weight: 900; letter-spacing: 0.1em; white-space: nowrap; }
+
+    @keyframes idleBob { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
+    @keyframes lungeUp { 0% { transform: translateY(0) scale(1); } 45% { transform: translateY(-22px) scale(1.06); } 100% { transform: translateY(0) scale(1); } }
+    @keyframes lungeDown { 0% { transform: translateY(0) scale(1); } 45% { transform: translateY(22px) scale(1.06); } 100% { transform: translateY(0) scale(1); } }
+    @keyframes hitFlash { 0% { filter: brightness(1); transform: translateX(0); } 25% { filter: brightness(2.2); transform: translateX(-5px); } 55% { filter: brightness(1.5); transform: translateX(5px); } 100% { filter: brightness(1); transform: translateX(0); } }
+    @keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); } 20% { opacity: 1; transform: translate(-50%, -10px) scale(1.12); } 80% { opacity: 1; transform: translate(-50%, -32px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -46px) scale(0.9); } }
+    @keyframes shakeAnim { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-7px, 5px); } 40% { transform: translate(7px, -5px); } 60% { transform: translate(-5px, -3px); } 80% { transform: translate(5px, 3px); } }
+    @keyframes flashOut { 0% { opacity: 0.38; } 100% { opacity: 0; } }
+    @keyframes wardPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.85), 0 0 18px rgba(56, 189, 248, 0.75); }
+      50% { box-shadow: 0 0 0 3px rgba(253, 224, 71, 1), 0 0 26px rgba(56, 189, 248, 1); }
+    }
+
+    .anim-lunge-up { animation: lungeUp 0.32s ease; z-index: 30; }
+    .anim-lunge-down { animation: lungeDown 0.32s ease; z-index: 30; }
+    .anim-hit { animation: hitFlash 0.28s ease; }
+    .anim-shake { animation: shakeAnim 0.34s ease; }
+    .screen-flash { animation: flashOut 0.26s ease-out forwards; }
+
+    .unit-card {
+      position: relative; background: linear-gradient(160deg, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.98));
+      border: 1.5px solid rgba(148, 163, 184, 0.35); border-radius: 14px; padding: 5px;
+      display: flex; flex-direction: column; gap: 4px; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    /* NEW 1-Hit Protect visual indicator */
+    .unit-card.has-protect {
+      border-color: #fde047 !important;
+      animation: wardPulse 1.6s ease-in-out infinite;
+    }
+    .protect-overlay {
+      position: absolute;
+      inset: -2px;
+      border-radius: 15px;
+      border: 2px solid rgba(56, 189, 248, 0.8);
+      background: radial-gradient(circle at 50% 30%, rgba(253, 224, 71, 0.16), rgba(56, 189, 248, 0.08) 70%);
+      pointer-events: none;
+      z-index: 12;
+    }
+    .unit-card.active-turn { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(245, 185, 66, 0.65), 0 0 22px rgba(245, 185, 66, 0.55); animation: idleBob 1.9s ease-in-out infinite; z-index: 15; }
+    .unit-card.targeted { border-color: var(--rose); box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.75), 0 0 20px rgba(244, 63, 94, 0.5); }
+    .unit-card.enemy-card { cursor: pointer; }
+    .unit-card.dead { opacity: 0.18; filter: grayscale(1); pointer-events: none; }
+
+    .reticle { position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 999px; background: var(--rose); border: 2px solid #ffffff; display: flex; align-items: center; justify-content: center; font-size: 10px; z-index: 25; }
+    .badges-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 14px; font-size: 9px; position: relative; z-index: 16; }
+    .badge { padding: 1px 4px; border-radius: 4px; font-weight: 900; line-height: 1.1; color: #020617; }
+    .badge.protect-badge { background: linear-gradient(90deg, #fde047, #38bdf8); color: #020617; box-shadow: 0 0 8px rgba(253, 224, 71, 0.8); }
+    .portrait-wrap { width: 100%; aspect-ratio: 1 / 1; max-height: 78px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(100, 116, 139, 0.6); background: #020617; position: relative; }
+    .portrait-wrap svg { width: 100%; height: 100%; display: block; }
+    .unit-sprite-img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
+    .unit-name-overlay { position: absolute; inset: auto 0 0 0; padding: 8px 3px 2px; background: linear-gradient(to top, rgba(2, 6, 23, 0.96), transparent); font-size: 9px; font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f8fafc; }
+
+    .bars { display: flex; flex-direction: column; gap: 3px; }
+    .bar-track { width: 100%; height: 6px; border-radius: 999px; background: #020617; overflow: hidden; border: 1px solid rgba(51, 65, 85, 0.8); }
+    .bar-track.tm-track { height: 4px; border: none; }
+    .bar-fill { height: 100%; transition: width 0.25s ease; }
+    .floating-text { position: absolute; left: 50%; top: 30%; font-size: 13px; font-weight: 900; white-space: nowrap; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95); pointer-events: none; z-index: 40; animation: floatUp 0.95s ease-out forwards; }
+
+    .action-bar { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 16px; padding: 8px 10px; z-index: 25; }
+    @media (max-width: 680px) { .action-bar { flex-direction: column; align-items: stretch; } }
+    .active-info { display: flex; align-items: center; gap: 8px; min-width: 185px; }
+    #activePortrait { width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid var(--gold); overflow: hidden; background: #020617; flex-shrink: 0; }
+    #activePortrait svg { width: 100%; height: 100%; display: block; }
+    #activeName { font-size: 14px; font-weight: 900; color: #fde68a; line-height: 1.15; }
+    #activeRole { font-size: 11px; color: var(--muted); }
+    #skillsContainer { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .skill-btn { text-align: left; border-radius: 12px; padding: 8px 10px; border: 1px solid rgba(148, 163, 184, 0.45); background: linear-gradient(135deg, rgba(51, 65, 85, 0.95), rgba(30, 41, 59, 0.95)); color: #f8fafc; cursor: pointer; }
+    .skill-btn.special { border-color: rgba(168, 85, 247, 0.75); background: linear-gradient(135deg, rgba(107, 33, 168, 0.85), rgba(49, 46, 129, 0.95)); }
+    .skill-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.7); }
+    .skill-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .skill-title { font-size: 12px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cd-pill { font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 6px; background: #020617; color: #fde047; flex-shrink: 0; }
+    .skill-desc { font-size: 10px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+    #flashLayer { position: fixed; inset: 0; background: rgba(253, 224, 71, 0.85); opacity: 0; pointer-events: none; z-index: 60; }
+    #vfxOverlay { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 80; }
+    .modal-box { width: 100%; max-width: 440px; background: #0f172a; border: 2px solid var(--gold); border-radius: 24px; padding: 20px; text-align: center; box-shadow: 0 0 40px rgba(245, 185, 66, 0.35); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; }
+    .stat-box { background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(100, 116, 139, 0.4); border-radius: 12px; padding: 10px 6px; }
+    .stat-label { font-size: 9px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .stat-val { font-size: 17px; font-weight: 900; color: #f8fafc; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <div id="flashLayer"></div>
+  <svg id="vfxOverlay"></svg>
+
+  <!-- STORY HUB -->
+  
+  <!-- Patch 12: Title Screen Gate (New Game Only) -->
+  <div id="titleGate" style="position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;background:radial-gradient(circle at 50% 35%,rgba(56,189,248,0.18),rgba(11,13,23,0.98) 72%);">
+    <div style="text-align:center;">
+      <div class="title-badge">City of Mirrors · Story Mode</div>
+      <h1 class="main-title" style="font-size:clamp(34px,8vw,58px);margin-top:8px;">DUEL SQUAD</h1>
+    </div>
+    <button class="enter-btn" style="padding:14px 36px;font-size:16px;" onclick="startNewGameIntro()">NEW GAME</button>
+  </div>
+
+  <!-- Patch 12/14/15: Story Text-Bubble Modal -->
+  <div id="storyBubbleModal" class="modal-backdrop hidden" style="z-index:96;">
+    <div class="modal-box" style="max-width:480px;text-align:left;">
+      <div id="bubbleSpeaker" style="font-size:11px;font-weight:900;letter-spacing:0.12em;text-transform:uppercase;color:#67e8f9;margin-bottom:6px;">NARRATOR</div>
+      <p id="bubbleText" style="font-size:14px;line-height:1.6;color:#f8fafc;min-height:84px;"></p>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px;">
+        <span id="bubbleProgress" style="font-size:11px;color:#94a3b8;">1 / 1</span>
+        <button id="bubbleContinueBtn" class="enter-btn" style="padding:10px 22px;" onclick="advanceStoryBubble()">CONTINUE →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="storyScreen">
+    <div class="title-badge">⚡ Story Mode · Complete Campaign Engine</div>
+    <h1 class="main-title">DUEL SQUAD</h1>
+    <div class="sub-title">City of Mirrors · Story Mode</div>
+
+    <div class="resource-bar">
+      <div class="res-chips">
+        <span class="res-chip gold">🪙 <span id="resTokens">0</span> Tokens</span>
+        <span class="res-chip cyan">⭐ Lv <span id="resLevel">1</span> (<span id="resXp">0</span> XP)</span>
+        <span class="res-chip purple">💠 <span id="resLp">0</span> LP Avail</span>
+        <span class="res-chip">🔑 Keys: <span id="resKeys">0</span>/4</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn danger" onclick="openResetStoryModal()">Reset Save</button>
+      </div>
+    </div>
+
+    <!-- Starter Selection Gate (shown before Intro choice is made) -->
+    <div id="introPanel" class="panel-wrap">
+      <div class="section-card">
+        <div class="section-title"><span>Intro: Recruitment &amp; Van Ride</span><span style="color:#67e8f9;">Choose Your Starter Ace</span></div>
+        <p style="font-size:12px;color:#cbd5e1;line-height:1.45;">
+          You signed the invitation in the dark and woke up at the foot of a towering glass city with five cards in your hand: your chosen Ace plus <strong>Celtic Guardian</strong>, <strong>Beaver Warrior</strong>, <strong>Cyber Commander</strong>, and <strong>Magician of Faith</strong>.
+        </p>
+        <div id="starterChoiceGrid" class="starter-grid"></div>
+      </div>
+    </div>
+
+    <!-- Main Story Tabs (shown after Intro) -->
+    <div id="hubMain" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+      <div class="mode-tabs">
+        <button id="tabCampaign" class="mode-tab active" onclick="switchStoryTab('campaign')">🗺️ Campaign</button>
+        <button id="tabSquad" class="mode-tab" onclick="switchStoryTab('squad')">🃏 My Squad</button>
+        <button id="tabShop" class="mode-tab" onclick="switchStoryTab('shop')">🛒 Shop &amp; Fusions</button>
+        <button id="tabTraits" class="mode-tab" onclick="switchStoryTab('traits')">🧬 Leader Traits</button>
+      </div>
+
+      <div id="campaignPanel" class="panel-wrap"></div>
+      <div id="squadPanel" class="panel-wrap hidden"></div>
+      <div id="shopPanel" class="panel-wrap hidden"></div>
+      <div id="traitsPanel" class="panel-wrap hidden"></div>
+    </div>
+  </div>
+
+  <!-- BATTLE SCREEN -->
+  <div id="battleScreen" class="hidden">
+    <div class="hud-bar">
+      <div class="hud-left">
+        <button class="btn" onclick="returnToHub()">← Hub</button>
+        <span class="turn-chip">T<span id="turnCounter">1</span></span>
+      </div>
+      <div id="battleLog">Battle start!</div>
+      <div class="hud-right">
+        <button id="sfxBtn" class="btn active-green" onclick="toggleSFX()">🔊</button>
+        <button id="speedBtn" class="btn active-cyan" onclick="toggleSpeed()">1x</button>
+        <button id="autoBtn" class="btn" onclick="toggleAuto()">AUTO</button>
+      </div>
+    </div>
+
+    <div id="arenaStage">
+      <div class="holo-floor"></div>
+      <div class="mote" style="left:12%;bottom:10%;animation-delay:0s;"></div>
+      <div class="mote" style="left:30%;bottom:8%;animation-delay:1.1s;"></div>
+      <div class="mote" style="left:52%;bottom:14%;animation-delay:2.0s;"></div>
+      <div class="mote" style="left:72%;bottom:6%;animation-delay:0.6s;"></div>
+      <div class="mote" style="left:88%;bottom:12%;animation-delay:2.8s;"></div>
+
+      <div class="arena-rows">
+        <div>
+          <div class="row-header">
+            <span id="enemyTeamLabel" style="color:#7dd3fc;">OPPONENT SQUAD</span>
+            <span id="enemyHintLabel" style="color:#fda4af;">Tap enemy to target 🎯</span>
+          </div>
+          <div id="enemyGrid" class="squad-grid" style="margin-top:4px;"></div>
+        </div>
+
+        <div class="vs-divider">
+          <div class="vs-line"></div>
+          <div id="turnIndicator">WAITING...</div>
+        </div>
+
+        <div>
+          <div class="row-header">
+            <span id="playerTeamLabel" style="color:#d8b4fe;">YOUR SQUAD</span>
+            <span style="color:#94a3b8;">🛡️ Protect = 0 dmg next hit · Blue: Shield · Green: HP · Gold: TM</span>
+          </div>
+          <div id="playerGrid" class="squad-grid" style="margin-top:4px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="active-info">
+        <div id="activePortrait"></div>
+        <div>
+          <div id="activeName">---</div>
+          <div id="activeRole">Ready</div>
+        </div>
+      </div>
+      <div id="skillsContainer"></div>
+    </div>
+  </div>
+
+  <!-- END BATTLE MODAL -->
+  <div id="endModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div id="endIcon" style="font-size:46px;margin-bottom:6px;">🏆</div>
+      <h2 id="endTitle" style="font-size:26px;font-weight:900;color:#fde68a;">VICTORY!</h2>
+      <p id="endSubtitle" style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.4;">Battle complete.</p>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">Tokens</div><div id="statTokens" class="stat-val" style="color:#fde047;">+0</div></div>
+        <div class="stat-box"><div class="stat-label">XP</div><div id="statXp" class="stat-val" style="color:#67e8f9;">+0</div></div>
+        <div class="stat-box"><div class="stat-label">Turns</div><div id="statTurns" class="stat-val">0</div></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" style="flex:1;padding:12px;" onclick="returnToHub()">STORY HUB</button>
+        <button id="endPrimaryBtn" class="enter-btn" style="flex:1.2;padding:12px;" onclick="rematchStage()">REMATCH</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENT / MINIGAME MODAL -->
+  <div id="eventModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div id="eventIcon" style="font-size:42px;margin-bottom:6px;">🎰</div>
+      <h2 id="eventTitle" style="font-size:22px;font-weight:900;color:#fde68a;">EVENT</h2>
+      <p id="eventDesc" style="font-size:12px;color:#cbd5e1;margin:8px 0 14px;line-height:1.45;"></p>
+      <div id="eventActions" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- RESET SAVE MODAL -->
+  <div id="resetModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div style="font-size:40px;margin-bottom:6px;">⚠️</div>
+      <h2 style="font-size:22px;font-weight:900;color:#fda4af;">Reset Story Save?</h2>
+      <p style="font-size:12px;color:#cbd5e1;margin:8px 0 16px;">Clears all Story Mode progress, tokens, unlocked monsters, leader XP, and trait points.</p>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" style="flex:1;padding:12px;" onclick="closeResetStoryModal()">Cancel</button>
+        <button class="btn danger" style="flex:1;padding:12px;" onclick="confirmResetStory()">Reset Now</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var STAT_STACK_PCT = 0.25;
+    var BURN_PCT = 0.05;
+
+    function makeChibiBadge(id, bg1, bg2, ring, glyph, eyeColor, accent) {
+      return (
+        '<svg viewBox="0 0 64 64">' +
+          '<defs><radialGradient id="g_' + id + '" cx="50%" cy="35%" r="65%">' +
+            '<stop offset="0%" stop-color="' + bg1 + '"/>' +
+            '<stop offset="100%" stop-color="' + bg2 + '"/>' +
+          '</radialGradient></defs>' +
+          '<circle cx="32" cy="32" r="30.5" fill="url(#g_' + id + ')" stroke="' + ring + '" stroke-width="2.5"/>' +
+          '<circle cx="32" cy="34" r="18" fill="rgba(15,23,42,0.55)" stroke="' + (accent || ring) + '" stroke-width="1.5"/>' +
+          '<text x="32" y="42" font-size="26" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">' + glyph + '</text>' +
+          '<circle cx="24" cy="18" r="2.2" fill="' + (eyeColor || '#ffffff') + '" opacity="0.85"/>' +
+          '<ellipse cx="22" cy="14" rx="11" ry="4" fill="#ffffff" opacity="0.2" transform="rotate(-24 22 14)"/>' +
+        '</svg>'
+      );
+    }
+
+    function renderPortraitMarkup(id) {
+      return (
+        '<img class="unit-sprite-img" src="assets/' + id + '.png" style="display:none;" ' +
+        'onload="this.style.display=\'block\';if(this.nextElementSibling)this.nextElementSibling.style.display=\'none\';" ' +
+        'onerror="this.remove();" alt="' + id + '" />' +
+        getPortraitSVG(id)
+      );
+    }
+
+    function getPortraitSVG(id) {
+      var custom = {
+        dark_magician: makeChibiBadge('dm', '#9333ea', '#1e1b4b', '#f5b942', '🧙', '#38bdf8', '#c084fc'),
+        dm_girl: makeChibiBadge('dmg', '#ec4899', '#500724', '#fde047', '✨', '#f9a8d4', '#f472b6'),
+        black_luster_soldier: makeChibiBadge('bls', '#1d4ed8', '#020617', '#f5b942', '⚔️', '#fde047', '#60a5fa'),
+        kuriboh: makeChibiBadge('kr', '#a16207', '#451a03', '#fbbf24', '🟤', '#fef08a', '#d97706'),
+        summoned_skull: makeChibiBadge('ss', '#6b21a8', '#020617', '#c084fc', '💀', '#fde047', '#e879f9'),
+        blue_eyes: makeChibiBadge('be', '#0284c7', '#082f49', '#bae6fd', '🐉', '#e0f2fe', '#38bdf8'),
+        vorse_raider: makeChibiBadge('vr', '#15803d', '#052e16', '#f59e0b', '🪓', '#ef4444', '#fbbf24'),
+        battle_ox: makeChibiBadge('bo', '#b45309', '#451a03', '#fbbf24', '🐂', '#facc15', '#fef3c7'),
+        lord_of_d: makeChibiBadge('lod', '#581c87', '#1e1b4b', '#c084fc', '👑', '#f5d0fe', '#a855f7'),
+        x_head_cannon: makeChibiBadge('xh', '#eab308', '#334155', '#e2e8f0', '🤖', '#4ade80', '#facc15'),
+        red_eyes: makeChibiBadge('re', '#991b1b', '#09090b', '#ef4444', '🐲', '#fecaca', '#f97316'),
+        flame_swordsman: makeChibiBadge('fs', '#f97316', '#7c2d12', '#fde047', '🔥', '#fef08a', '#fb923c'),
+        gearfried: makeChibiBadge('gf', '#64748b', '#0f172a', '#f59e0b', '🛡️', '#fbbf24', '#e2e8f0'),
+        jinzo: makeChibiBadge('jz', '#7e22ce', '#064e3b', '#34d399', '👁️', '#ef4444', '#a855f7'),
+        time_wizard: makeChibiBadge('tw', '#2563eb', '#1e1b4b', '#fde047', '⏰', '#fef08a', '#facc15'),
+        bubbleman: makeChibiBadge('bm', '#0284c7', '#0f172a', '#67e8f9', '🫧', '#e0f2fe', '#38bdf8'),
+        burstinatrix: makeChibiBadge('bx', '#dc2626', '#450a0a', '#fdba74', '💥', '#fde047', '#f97316'),
+        avian: makeChibiBadge('av', '#16a34a', '#064e3b', '#86efac', '🍃', '#dcfce7', '#4ade80'),
+        sparkman: makeChibiBadge('sp', '#eab308', '#1e293b', '#fef08a', '⚡', '#ffffff', '#facc15'),
+        clayman: makeChibiBadge('cm', '#92400e', '#292524', '#d6d3d1', '🧱', '#fde68a', '#a8a29e'),
+        sanga: makeChibiBadge('sg', '#ca8a04', '#1c1917', '#fde047', '⛈️', '#fef08a', '#eab308'),
+        kazejin: makeChibiBadge('kz', '#059669', '#022c22', '#6ee7b7', '🌪️', '#a7f3d0', '#34d399'),
+        suijin: makeChibiBadge('sj', '#0284c7', '#082f49', '#7dd3fc', '🌊', '#e0f2fe', '#38bdf8'),
+        labyrinth_tank: makeChibiBadge('lt', '#475569', '#0f172a', '#cbd5e1', '🚜', '#94a3b8', '#f59e0b'),
+        dungeon_worm: makeChibiBadge('dw', '#713f12', '#1c1917', '#f59e0b', '🐛', '#fde047', '#d97706'),
+        relinquished: makeChibiBadge('rq', '#4c1d95', '#020617', '#f472b6', '👁️', '#e879f9', '#c084fc'),
+        toon_skull: makeChibiBadge('ts', '#9333ea', '#312e81', '#f9a8d4', '🤪', '#fde047', '#ec4899'),
+        toon_dmg: makeChibiBadge('td', '#db2777', '#1e3a8a', '#fde047', '💖', '#fbcfe8', '#facc15'),
+        toon_blue_eyes: makeChibiBadge('tb', '#38bdf8', '#1e3a8a', '#ffffff', '😜', '#e0f2fe', '#bae6fd'),
+        toon_mermaid: makeChibiBadge('tm', '#0891b2', '#164e63', '#f9a8d4', '🧜', '#a5f3fc', '#f472b6'),
+        orgoth: makeChibiBadge('og', '#b91c1c', '#18181b', '#f5b942', '🎲', '#fde047', '#ef4444'),
+        strike_ninja: makeChibiBadge('sn', '#1e293b', '#020617', '#38bdf8', '🥷', '#67e8f9', '#94a3b8'),
+        spike_bot: makeChibiBadge('sb', '#334155', '#09090b', '#fb7185', '⚙️', '#f43f5e', '#cbd5e1'),
+        tank_t34: makeChibiBadge('t34', '#3f6212', '#1a2e05', '#bef264', '🛡️', '#d9f99d', '#84cc16'),
+        blast_lizard: makeChibiBadge('bl', '#ea580c', '#18181b', '#facc15', '🦎', '#fde047', '#f97316'),
+        slot_machine: makeChibiBadge('sm', '#d97706', '#451a03', '#fde047', '🎰', '#fef08a', '#facc15'),
+        barrel_dragon: makeChibiBadge('bd', '#334155', '#09090b', '#ef4444', '🔫', '#f87171', '#94a3b8'),
+        launcher_spider: makeChibiBadge('ls', '#44403c', '#0c0a09', '#fb923c', '🕷️', '#fdba74', '#a8a29e'),
+        machine_king: makeChibiBadge('mk', '#b45309', '#1e293b', '#fde047', '👑', '#facc15', '#e2e8f0'),
+        metalzoa: makeChibiBadge('mz', '#64748b', '#020617', '#67e8f9', '🦾', '#a5f3fc', '#cbd5e1'),
+        harpie_airo: makeChibiBadge('hla', '#0284c7', '#1e1b4b', '#7dd3fc', '🪽', '#e0f2fe', '#38bdf8'),
+        harpie_ocupete: makeChibiBadge('hlo', '#7c3aed', '#1e1b4b', '#d8b4fe', '⚡', '#f5d0fe', '#c084fc'),
+        harpie_keraino: makeChibiBadge('hlk', '#0d9488', '#042f2e', '#5eead4', '🌪️', '#ccfbf1', '#2dd4bf'),
+        harpie_pet_dragon: makeChibiBadge('hpd', '#2563eb', '#0f172a', '#fde047', '🐲', '#bae6fd', '#60a5fa'),
+        amazoness_sage: makeChibiBadge('ams', '#15803d', '#052e16', '#86efac', '🌿', '#dcfce7', '#4ade80'),
+        dark_necrofear: makeChibiBadge('dnf', '#581c87', '#09090b', '#c084fc', '👻', '#f5d0fe', '#a855f7'),
+        earthbound_spirit: makeChibiBadge('ebs', '#3f3f46', '#09090b', '#fb7185', '🕯️', '#fecdd3', '#f43f5e'),
+        zorc: makeChibiBadge('zrc', '#4c0519', '#09090b', '#f43f5e', '😈', '#fda4af', '#e11d48'),
+        dark_ruler_hades: makeChibiBadge('drh', '#7f1d1d', '#09090b', '#fbbf24', '👑', '#fef08a', '#ef4444'),
+        doomcaliber_knight: makeChibiBadge('dck', '#312e81', '#020617', '#a5b4fc', '🗡️', '#e0e7ff', '#818cf8'),
+        // NEW STORY MODE MONSTERS
+        gaia_knight: makeChibiBadge('gk', '#7c2d12', '#1e1b4b', '#f5b942', '🏇', '#fde047', '#fb923c'),
+        gaia_dragon_champion: makeChibiBadge('gdc', '#b45309', '#1e3a8a', '#fde047', '🐉', '#67e8f9', '#f59e0b'),
+        king_rex: makeChibiBadge('krx', '#3f6212', '#1a2e05', '#bef264', '🦖', '#fde047', '#84cc16'),
+        twin_headed_thunder_dragon: makeChibiBadge('thtd', '#0284c7', '#1e1b4b', '#fde047', '⚡', '#bae6fd', '#38bdf8'),
+        great_moth: makeChibiBadge('gm', '#4d7c0f', '#1a2e05', '#fde68a', '🦋', '#fef08a', '#a3e635'),
+        perfectly_ultimate_great_moth: makeChibiBadge('pugm', '#15803d', '#022c22', '#fde047', '🌟', '#6ee7b7', '#22c55e'),
+        celtic_guardian: makeChibiBadge('cg', '#15803d', '#0f172a', '#86efac', '🗡️', '#dcfce7', '#4ade80'),
+        beaver_warrior: makeChibiBadge('bw', '#92400e', '#292524', '#f5b942', '🛡️', '#fde68a', '#d97706'),
+        magician_of_faith: makeChibiBadge('mof', '#db2777', '#312e81', '#f9a8d4', '🌈', '#fbcfe8', '#fde047'),
+        cyber_commander: makeChibiBadge('cc', '#475569', '#0f172a', '#38bdf8', '🚀', '#67e8f9', '#cbd5e1'),
+        flame_wingman: makeChibiBadge('fw', '#ea580c', '#1e3a8a', '#fde047', '🦅', '#fef08a', '#fb923c'),
+        neos: makeChibiBadge('neos', '#e2e8f0', '#1e3a8a', '#38bdf8', '💫', '#67e8f9', '#f43f5e'),
+        black_skull_dragon: makeChibiBadge('bsd', '#581c87', '#450a0a', '#f43f5e', '🔥', '#fde047', '#a855f7'),
+        dark_flare_knight: makeChibiBadge('dfk', '#4c1d95', '#0f172a', '#fde047', '⚔️', '#fb923c', '#38bdf8'),
+        gate_guardian: makeChibiBadge('gg', '#0369a1', '#1c1917', '#fde047', '🏛️', '#38bdf8', '#f59e0b'),
+        thousand_eyes_restrict: makeChibiBadge('ter', '#4c1d95', '#020617', '#f472b6', '👁️', '#e879f9', '#c084fc'),
+        magician_of_black_chaos: makeChibiBadge('mbc', '#312e81', '#020617', '#a855f7', '🔮', '#fde047', '#c084fc'),
+        blue_eyes_ultimate: makeChibiBadge('beud', '#0369a1', '#020617', '#fde047', '🐲', '#e0f2fe', '#38bdf8'),
+        cosmo_queen: makeChibiBadge('cq', '#6d28d9', '#020617', '#fde047', '🌌', '#f9a8d4', '#38bdf8')
+      };
+      return custom[id] || makeChibiBadge(id, '#334155', '#0f172a', '#94a3b8', '⭐');
+    }
+
+    // Standard v4.9 monster templates
+    var ROSTERS = {
+      yugi: { name: 'Team Yugi', units: [
+        { id: 'dark_magician', name: 'Dark Magician', short: 'Dark Mag.', role: 'Leader / Attacker', tags: ['Spellcaster'], maxHp: 11200, maxProt: 7800, offense: 1380, speed: 122, critChance: 0.25,
+          skills: [{ id: 'basic', name: 'Dark Magic Attack', cd: 0, desc: 'Dmg + Def↓ (2t)', type: 'enemy' }, { id: 'curtain', name: 'Magical Hats', cd: 3, desc: 'Team Shield + Evasion (1t)', type: 'team' }, { id: 'knives', name: 'Thousand Knives', cd: 4, desc: 'Heavy Nuke', type: 'enemy' }] },
+        { id: 'dm_girl', name: 'Dark Magician Girl', short: 'DM Girl', role: 'Support / Attacker', tags: ['Spellcaster'], maxHp: 9600, maxProt: 6800, offense: 1200, speed: 132, critChance: 0.28,
+          skills: [{ id: 'basic', name: 'Dark Burning', cd: 0, desc: 'Bonus w/ living DM', type: 'enemy' }, { id: 'bond', name: "Magician's Bond", cd: 3, desc: 'Dual Laser Assist w/ living DM!', type: 'enemy' }, { id: 'boost', name: 'Mystic Boost', cd: 3, desc: 'Team +TM & Heal', type: 'team' }] },
+        { id: 'black_luster_soldier', name: 'Black Luster Soldier', short: 'BLS', role: 'Chaos Bruiser', tags: ['Warrior'], maxHp: 14200, maxProt: 10600, offense: 1240, speed: 114, critChance: 0.24,
+          skills: [{ id: 'basic', name: 'Envoy Strike', cd: 0, desc: 'Solid dmg', type: 'enemy' }, { id: 'taunt_guard', name: 'Chaos Taunt', cd: 3, desc: 'Taunt + Shield', type: 'self' }, { id: 'chaos_blade', name: 'Chaos Blade', cd: 4, desc: 'Consumes hit chips (0-6) & resets', type: 'enemy' }] },
+        { id: 'kuriboh', name: 'Kuriboh', short: 'Kuriboh', role: 'Tank / Support', tags: ['Spellcaster'], maxHp: 9800, maxProt: 7600, offense: 820, speed: 136, critChance: 0.18,
+          skills: [{ id: 'basic', name: 'Multiply', cd: 0, desc: 'Dmg + Evasion (1t)', type: 'enemy' }, { id: 'shield', name: 'Kuriboh Shield', cd: 3, desc: 'Taunt + Shield', type: 'self' }, { id: 'heal', name: 'Fluffy Guard', cd: 3, desc: 'Team Heal + Shd', type: 'team' }] },
+        { id: 'summoned_skull', name: 'Summoned Skull', short: 'S. Skull', role: 'Heavy Attacker', tags: ['Fiend'], maxHp: 10600, maxProt: 6900, offense: 1520, speed: 116, critChance: 0.30,
+          skills: [{ id: 'basic', name: 'Lightning Strike', cd: 0, desc: 'Dmg + 30% Stun', type: 'enemy' }, { id: 'roar', name: "Archfiend's Roar", cd: 4, desc: 'AoE + Def↓', type: 'aoe' }, { id: 'volt', name: 'High Voltage', cd: 3, desc: 'Big Nuke', type: 'enemy' }] }
+      ]},
+      kaiba: { name: 'Team Kaiba', units: [
+        { id: 'blue_eyes', name: 'Blue-Eyes White Dragon', short: 'Blue-Eyes', role: 'Leader / Heavy', tags: ['Dragon'], maxHp: 12600, maxProt: 9200, offense: 1620, speed: 118, critChance: 0.25,
+          skills: [{ id: 'basic', name: 'White Lightning', cd: 0, desc: 'Heavy Strike', type: 'enemy' }, { id: 'burst', name: 'Burst Stream', cd: 4, desc: 'Massive AoE', type: 'aoe' }, { id: 'roar', name: 'Dragon Pride', cd: 3, desc: 'Off↑ + Shield', type: 'self' }] },
+        { id: 'vorse_raider', name: 'Vorse Raider', short: 'V. Raider', role: 'Attacker', tags: ['Beast-Warrior'], maxHp: 10400, maxProt: 6800, offense: 1320, speed: 128, critChance: 0.22,
+          skills: [{ id: 'basic', name: 'Dark Cleave', cd: 0, desc: 'Dmg + Off↑', type: 'enemy' }, { id: 'savage', name: 'Savage Charge', cd: 3, desc: 'Dmg -35% TM', type: 'enemy' }, { id: 'frenzy', name: 'Raider Frenzy', cd: 4, desc: 'AoE -20% TM', type: 'aoe' }] },
+        { id: 'battle_ox', name: 'Battle Ox', short: 'Battle Ox', role: 'Tank', tags: ['Beast-Warrior'], maxHp: 14400, maxProt: 10500, offense: 1080, speed: 104, critChance: 0.16,
+          skills: [{ id: 'basic', name: 'Axe Slash', cd: 0, desc: 'Solid dmg', type: 'enemy' }, { id: 'furious', name: 'Furious Charge', cd: 3, desc: 'Taunt + Counter', type: 'self' }, { id: 'crush', name: 'Horn Crush', cd: 3, desc: 'Dmg + Def↓', type: 'enemy' }] },
+        { id: 'lord_of_d', name: 'Lord of D.', short: 'Lord of D.', role: 'Priority Support', tags: ['Spellcaster'], maxHp: 9000, maxProt: 6200, offense: 940, speed: 128, critChance: 0.18,
+          skills: [{ id: 'basic', name: 'Flute Tap', cd: 0, desc: 'Light +10% TM', type: 'enemy' }, { id: 'dragon_call', name: 'Flute of Awakening', cd: 3, desc: 'Blue-Eyes Taunt + ATK↑/DEF↑', type: 'team' }, { id: 'ward', name: 'Dragon Ward', cd: 4, desc: 'Team Shield + Heal', type: 'team' }] },
+        { id: 'x_head_cannon', name: 'X-Head Cannon', short: 'X-Head', role: 'Debuffer', tags: ['Machine'], maxHp: 10200, maxProt: 8200, offense: 1280, speed: 120, critChance: 0.22,
+          skills: [{ id: 'basic', name: 'Fusion Blast', cd: 0, desc: 'Shield shred', type: 'enemy' }, { id: 'hyper', name: 'Hyper Beam', cd: 3, desc: 'Heavy Blast', type: 'enemy' }, { id: 'barrage', name: 'Cannon Barrage', cd: 4, desc: 'AoE shred', type: 'aoe' }] }
+      ]},
+      joey: { name: 'Team Joey', units: [
+        { id: 'red_eyes', name: 'Red-Eyes Black Dragon', short: 'Red-Eyes', role: 'Leader / Attacker', tags: ['Dragon'], maxHp: 12400, maxProt: 8800, offense: 1500, speed: 126, critChance: 0.26,
+          skills: [{ id: 'basic', name: 'Black Flame', cd: 0, desc: 'Dmg + Burn (2t)', type: 'enemy' }, { id: 'inferno', name: 'Inferno Fire Blast', cd: 4, desc: 'AoE + Burn', type: 'aoe' }, { id: 'rage', name: "Dragon's Rage", cd: 3, desc: 'Nuke + Def↓', type: 'enemy' }] },
+        { id: 'flame_swordsman', name: 'Flame Swordsman', short: 'Flame Swd.', role: 'Attacker', tags: ['Warrior'], maxHp: 10800, maxProt: 7400, offense: 1320, speed: 126, critChance: 0.24,
+          skills: [{ id: 'basic', name: 'Salamandra Slash', cd: 0, desc: 'Fire strike', type: 'enemy' }, { id: 'blade', name: 'Flaming Blade', cd: 3, desc: 'Bonus vs Burn', type: 'enemy' }, { id: 'assist', name: 'Blazing Assist', cd: 3, desc: 'Ally Assist!', type: 'enemy' }] },
+        { id: 'gearfried', name: 'Gearfried the Iron Knight', short: 'Gearfried', role: 'Tank', tags: ['Warrior'], maxHp: 15000, maxProt: 11200, offense: 1020, speed: 110, critChance: 0.16,
+          skills: [{ id: 'basic', name: 'Iron Strike', cd: 0, desc: 'Shield bash', type: 'enemy' }, { id: 'armor', name: 'Armor Up', cd: 3, desc: 'Taunt + Shield', type: 'self' }, { id: 'cleave', name: 'Steel Cleave', cd: 4, desc: 'AoE + Counter', type: 'aoe' }] },
+        { id: 'jinzo', name: 'Jinzo', short: 'Jinzo', role: 'Control', tags: ['Machine'], maxHp: 10400, maxProt: 7800, offense: 1180, speed: 132, critChance: 0.20,
+          skills: [{ id: 'basic', name: 'Psychic Shock', cd: 0, desc: '35% Stun', type: 'enemy' }, { id: 'pulse', name: 'Amplifier Pulse', cd: 4, desc: 'AoE No-Buf', type: 'aoe' }, { id: 'jam', name: 'Ability Block', cd: 3, desc: 'Block Strike (2t)', type: 'enemy' }] },
+        { id: 'time_wizard', name: 'Time Wizard', short: 'Time Wiz.', role: 'Wildcard', tags: ['Spellcaster'], maxHp: 9800, maxProt: 6800, offense: 880, speed: 138, critChance: 0.22,
+          skills: [{ id: 'basic', name: 'Ticking Staff', cd: 0, desc: '+15% TM', type: 'enemy' }, { id: 'roulette', name: 'Time Roulette', cd: 4, desc: 'Stun OR Heal', type: 'team' }, { id: 'curse', name: 'Aging Curse', cd: 3, desc: 'Def↓ + Clear TM', type: 'enemy' }] }
+      ]},
+      jaden: { name: 'Team Jaden', units: [
+        { id: 'bubbleman', name: 'E-HERO Bubbleman', short: 'Bubbleman', role: 'Leader / Volley', tags: ['Warrior','E-HERO'], maxHp: 11200, maxProt: 8200, offense: 1180, speed: 126, critChance: 0.22,
+          skills: [{ id: 'basic', name: 'Bubble Shot', cd: 0, desc: 'Light + Slow', type: 'enemy' }, { id: 'volley', name: 'HERO Rally', cd: 5, desc: 'Squad Assist!', type: 'enemy' }, { id: 'draw', name: 'Bubble Guard', cd: 4, desc: 'Team Shield + Heal', type: 'team' }] },
+        { id: 'burstinatrix', name: 'E-HERO Burstinatrix', short: 'Burstina.', role: 'Burn AoE', tags: ['Warrior','E-HERO'], maxHp: 9800, maxProt: 7000, offense: 1260, speed: 124, critChance: 0.22,
+          skills: [{ id: 'basic', name: 'Burst Fire', cd: 0, desc: 'Dmg + Burn', type: 'enemy' }, { id: 'return', name: 'Burst Volley', cd: 5, desc: 'Squad Assist!', type: 'enemy' }, { id: 'spark', name: 'Flame Guard', cd: 3, desc: 'Self Shield', type: 'self' }] },
+        { id: 'avian', name: 'E-HERO Avian', short: 'Avian', role: 'Speed / Assist', tags: ['Warrior','E-HERO'], maxHp: 9400, maxProt: 6800, offense: 1120, speed: 140, critChance: 0.24,
+          skills: [{ id: 'basic', name: 'Feather Wind', cd: 0, desc: 'Fast +15% TM', type: 'enemy' }, { id: 'assist', name: 'Feather Volley', cd: 5, desc: 'Squad Assist!', type: 'enemy' }, { id: 'gust', name: 'Tailwind', cd: 4, desc: 'Team Speed↑ (3t)', type: 'team' }] },
+        { id: 'sparkman', name: 'E-HERO Sparkman', short: 'Sparkman', role: 'Control', tags: ['Warrior','E-HERO'], maxHp: 10800, maxProt: 7800, offense: 1240, speed: 122, critChance: 0.22,
+          skills: [{ id: 'basic', name: 'Static Shock', cd: 0, desc: '35% Stun', type: 'enemy' }, { id: 'flash', name: 'Spark Volley', cd: 5, desc: 'Squad Assist!', type: 'enemy' }, { id: 'charge', name: 'Stun Gun', cd: 3, desc: '100% Stun', type: 'enemy' }] },
+        { id: 'clayman', name: 'E-HERO Clayman', short: 'Clayman', role: 'Tank', tags: ['Warrior','E-HERO'], maxHp: 15800, maxProt: 12200, offense: 920, speed: 102, critChance: 0.12,
+          skills: [{ id: 'basic', name: 'Clay Guard', cd: 0, desc: 'Light bash', type: 'enemy' }, { id: 'wall', name: 'Clay Volley', cd: 5, desc: 'Squad Assist!', type: 'enemy' }, { id: 'charge', name: 'Clay Charge', cd: 4, desc: 'Team Shield + DEF↑ (2t)', type: 'team' }] }
+      ]},
+      paradox: { name: 'Paradox Bros', units: [
+        { id: 'sanga', name: 'Sanga of the Thunder', short: 'Sanga', role: 'Leader / Debuff', tags: ['Thunder'], maxHp: 12600, maxProt: 10600, offense: 1260, speed: 112, critChance: 0.20,
+          skills: [{ id: 'basic', name: 'Thunder Clap', cd: 0, desc: 'Dmg + Def↓', type: 'enemy' }, { id: 'bolt', name: 'Zero Shock', cd: 3, desc: '35% Stun', type: 'enemy' }, { id: 'storm', name: 'Gate Storm', cd: 4, desc: 'AoE Weakening', type: 'aoe' }] },
+        { id: 'kazejin', name: 'Kazejin', short: 'Kazejin', role: 'TM Control', tags: ['Spellcaster'], maxHp: 11800, maxProt: 9800, offense: 1180, speed: 126, critChance: 0.20,
+          skills: [{ id: 'basic', name: 'Wind Shear', cd: 0, desc: '10% -20% TM', type: 'enemy' }, { id: 'gale', name: 'Tempest Wall', cd: 3, desc: 'Team Evasion (2t)', type: 'team' }, { id: 'cyclone', name: 'Gale Force', cd: 4, desc: 'AoE Speed↓ (3t)', type: 'aoe' }] },
+        { id: 'suijin', name: 'Suijin', short: 'Suijin', role: 'Healer / Tank', tags: ['Aqua'], maxHp: 12400, maxProt: 10400, offense: 1080, speed: 114, critChance: 0.16,
+          skills: [{ id: 'basic', name: 'Hydro Pulse', cd: 0, desc: 'Solid dmg', type: 'enemy' }, { id: 'tide', name: 'Mending Tide', cd: 3, desc: 'Team Heal', type: 'team' }, { id: 'surge', name: 'Tidal Crash', cd: 4, desc: 'AoE + Def↓', type: 'aoe' }] },
+        { id: 'labyrinth_tank', name: 'Labyrinth Tank', short: 'L. Tank', role: 'Fortress Tank', tags: ['Machine'], maxHp: 16200, maxProt: 13200, offense: 940, speed: 98, critChance: 0.12,
+          skills: [{ id: 'basic', name: 'Drill Charge', cd: 0, desc: 'Ignores shield', type: 'enemy' }, { id: 'fort', name: 'Wall Fortify', cd: 3, desc: 'Taunt + Big Shd', type: 'self' }, { id: 'shell', name: 'Tune Up', cd: 2, desc: 'Self ATK↑ & DEF↑', type: 'self' }] },
+        { id: 'dungeon_worm', name: 'Dungeon Worm', short: 'D. Worm', role: 'Shield Piercer', tags: ['Insect'], maxHp: 11400, maxProt: 8800, offense: 1280, speed: 118, critChance: 0.24,
+          skills: [{ id: 'basic', name: 'Burrow Bite', cd: 0, desc: 'Shield shred', type: 'enemy' }, { id: 'ambush', name: 'Ambush', cd: 3, desc: 'Heavy shred', type: 'enemy' }, { id: 'quake', name: 'Maze Quake', cd: 4, desc: 'AoE shred', type: 'aoe' }] }
+      ]},
+      pegasus: { name: 'Team Pegasus', units: [
+        { id: 'relinquished', name: 'Relinquished', short: 'Relinq.', role: 'Leader / Drain', tags: ['Spellcaster'], maxHp: 11200, maxProt: 8200, offense: 1280, speed: 128, critChance: 0.24,
+          skills: [{ id: 'basic', name: 'Soul Drain', cd: 0, desc: 'Dmg + Heal', type: 'enemy' }, { id: 'absorb', name: 'Absorb Monster', cd: 3, desc: 'Heavy Drain', type: 'enemy' }, { id: 'illusion', name: 'Thousand Eyes', cd: 4, desc: 'AoE Def↓', type: 'aoe' }] },
+        { id: 'toon_skull', name: 'Toon Summoned Skull', short: 'Toon Skull', role: 'Sniper', tags: ['Fiend'], maxHp: 9800, maxProt: 6800, offense: 1460, speed: 132, critChance: 0.28,
+          skills: [{ id: 'basic', name: 'Direct Zap', cd: 0, desc: 'High dmg', type: 'enemy' }, { id: 'trick', name: 'Comic Shock', cd: 3, desc: '35% Stun', type: 'enemy' }, { id: 'gag', name: 'Toon Bolt', cd: 4, desc: 'AoE Blast', type: 'aoe' }] },
+        { id: 'toon_dmg', name: 'Toon DM Girl', short: 'Toon DMG', role: 'Fast Assist', tags: ['Spellcaster'], maxHp: 9200, maxProt: 6600, offense: 1200, speed: 142, critChance: 0.26,
+          skills: [{ id: 'basic', name: 'Heart Wand', cd: 0, desc: '+15% TM', type: 'enemy' }, { id: 'assist', name: 'Toon Teamwork', cd: 3, desc: 'Ally Assist!', type: 'enemy' }, { id: 'hype', name: 'Cartoon Boost', cd: 3, desc: 'Team +TM', type: 'team' }] },
+        { id: 'toon_blue_eyes', name: 'Blue-Eyes Toon Dragon', short: 'Toon BEWD', role: 'Evasive AoE', tags: ['Dragon'], maxHp: 11200, maxProt: 7800, offense: 1520, speed: 126, critChance: 0.26,
+          skills: [{ id: 'basic', name: 'Goofy Blast', cd: 0, desc: 'Strong hit', type: 'enemy' }, { id: 'stream', name: 'Toon Stream', cd: 4, desc: 'Big AoE', type: 'aoe' }, { id: 'dodge', name: 'Slip Away', cd: 3, desc: 'Eva + Off↑', type: 'self' }] },
+        { id: 'toon_mermaid', name: 'Toon Mermaid', short: 'T. Mermaid', role: 'Healer', tags: ['Aqua'], maxHp: 9400, maxProt: 6800, offense: 900, speed: 138, critChance: 0.18,
+          skills: [{ id: 'basic', name: 'Splash', cd: 0, desc: 'Light dmg', type: 'enemy' }, { id: 'heal', name: 'Bubble Heal', cd: 3, desc: 'Team Heal', type: 'team' }, { id: 'song', name: 'Toon Song', cd: 3, desc: 'Team Shd + TM', type: 'team' }] }
+      ]},
+      duke: { name: 'Team Duke', units: [
+        { id: 'orgoth', name: 'Orgoth the Relentless', short: 'Orgoth', role: 'Leader / Juggernaut', tags: ['Warrior'], maxHp: 16200, maxProt: 11600, offense: 1580, speed: 122, critChance: 0.30,
+          skills: [{ id: 'basic', name: 'Relentless Axe', cd: 0, desc: '50/50: 150% OR 50% dmg', type: 'enemy' }, { id: 'roll', name: 'High Roll', cd: 3, desc: 'Big Off↑ + Shd', type: 'self' }, { id: 'slam', name: 'Arena Slam', cd: 4, desc: 'AoE + Def↓', type: 'aoe' }] },
+        { id: 'strike_ninja', name: 'Strike Ninja', short: 'S. Ninja', role: 'Evasive Striker', tags: ['Warrior'], maxHp: 10200, maxProt: 7200, offense: 1340, speed: 138, critChance: 0.28,
+          skills: [{ id: 'basic', name: 'Shadow Cut', cd: 0, desc: 'Dmg + Eva', type: 'enemy' }, { id: 'vanish', name: 'Smoke Bomb', cd: 3, desc: 'Self Eva + Off↑', type: 'self' }, { id: 'flurry', name: 'Kunai Storm', cd: 4, desc: 'AoE dmg', type: 'aoe' }] },
+        { id: 'spike_bot', name: 'Spike Bot', short: 'Spike Bot', role: 'Counter / Burn', tags: ['Machine'], maxHp: 12200, maxProt: 9200, offense: 1140, speed: 112, critChance: 0.20,
+          skills: [{ id: 'basic', name: 'Spike Jab', cd: 0, desc: 'Dmg + Burn', type: 'enemy' }, { id: 'armor', name: 'Iron Spikes', cd: 3, desc: 'Counter + Shd', type: 'self' }, { id: 'spin', name: 'Spike Spin', cd: 4, desc: 'AoE Burn', type: 'aoe' }] },
+        { id: 'tank_t34', name: 'Tank T-34', short: 'Tank T-34', role: 'Heavy Tank', tags: ['Machine'], maxHp: 15400, maxProt: 11800, offense: 980, speed: 100, critChance: 0.14,
+          skills: [{ id: 'basic', name: 'Tread Ram', cd: 0, desc: 'Solid bash', type: 'enemy' }, { id: 'bunker', name: 'Heavy Plating', cd: 3, desc: 'Taunt + Def↑', type: 'self' }, { id: 'shell', name: 'HE Shell', cd: 4, desc: 'AoE dmg', type: 'aoe' }] },
+        { id: 'blast_lizard', name: 'Blast Lizard', short: 'B. Lizard', role: 'AoE Bruiser', tags: ['Reptile'], maxHp: 12000, maxProt: 8600, offense: 1280, speed: 118, critChance: 0.24,
+          skills: [{ id: 'basic', name: 'Flare Tail', cd: 0, desc: 'Dmg + Burn', type: 'enemy' }, { id: 'nova', name: 'Blast Nova', cd: 4, desc: 'AoE + Counter', type: 'aoe' }, { id: 'roar', name: 'Heat Up', cd: 3, desc: 'Team Off↑', type: 'team' }] }
+      ]},
+      keith: { name: 'Bandit Keith', units: [
+        { id: 'slot_machine', name: 'Slot Machine', short: 'Slot Mach.', role: 'Leader / Wildcard', tags: ['Machine'], maxHp: 12400, maxProt: 9200, offense: 1320, speed: 118, critChance: 0.26,
+          skills: [{ id: 'basic', name: 'Plasma Laser Cannon', cd: 0, desc: 'Dmg + Off↑', type: 'enemy' }, { id: 'jackpot', name: 'Jackpot Spin', cd: 3, desc: '50%: +2 ATK, Shd & Heal', type: 'team' }, { id: 'blast', name: 'Coin Barrage', cd: 4, desc: 'AoE Blast', type: 'aoe' }] },
+        { id: 'barrel_dragon', name: 'Barrel Dragon', short: 'Barrel Drg.', role: 'Triple-Hit Nuke', tags: ['Machine','Dragon'], maxHp: 11800, maxProt: 8400, offense: 1580, speed: 120, critChance: 0.30,
+          skills: [{ id: 'basic', name: 'Gatling Shot', cd: 0, desc: 'Heavy dmg', type: 'enemy' }, { id: 'triple', name: 'Triple Coin Flip', cd: 4, desc: 'Up to 3 hits (100/75/50%)', type: 'enemy' }, { id: 'sweep', name: 'Lead Sweep', cd: 4, desc: 'AoE shred', type: 'aoe' }] },
+        { id: 'launcher_spider', name: 'Launcher Spider', short: 'L. Spider', role: 'AoE Shred', tags: ['Machine'], maxHp: 11200, maxProt: 8600, offense: 1320, speed: 116, critChance: 0.24,
+          skills: [{ id: 'basic', name: 'Mini Rocket', cd: 0, desc: 'Shield shred', type: 'enemy' }, { id: 'salvo', name: 'Missile Salvo', cd: 4, desc: 'AoE shred', type: 'aoe' }, { id: 'lock', name: 'Target Lock', cd: 3, desc: 'Def↓ + Nuke', type: 'enemy' }] },
+        { id: 'machine_king', name: 'Machine King', short: 'Mach. King', role: 'Heavy Attacker', tags: ['Machine'], maxHp: 12600, maxProt: 9200, offense: 1440, speed: 112, critChance: 0.24,
+          skills: [{ id: 'basic', name: 'Royal Beam', cd: 0, desc: 'Strong hit', type: 'enemy' }, { id: 'command', name: 'Overdrive', cd: 3, desc: 'Team Off↑ + TM', type: 'team' }, { id: 'crusher', name: 'King Crusher', cd: 4, desc: 'Heavy AoE', type: 'aoe' }] },
+        { id: 'metalzoa', name: 'Metalzoa', short: 'Metalzoa', role: 'Armor Tank', tags: ['Machine','Fiend'], maxHp: 14800, maxProt: 12000, offense: 1080, speed: 108, critChance: 0.16,
+          skills: [{ id: 'basic', name: 'Steel Claw', cd: 0, desc: 'Solid dmg', type: 'enemy' }, { id: 'alloy', name: 'Metalmorph', cd: 3, desc: 'Taunt + Def↑', type: 'self' }, { id: 'shred', name: 'Sonic Roar', cd: 4, desc: 'AoE Def↓', type: 'aoe' }] }
+      ]},
+      mai: { name: 'Team Mai', units: [
+        { id: 'harpie_airo', name: 'Harpie Lady Airo', short: 'HL Airo', role: 'Leader / Fast Striker', tags: ['Winged-Beast'], maxHp: 10400, maxProt: 7200, offense: 1360, speed: 146, critChance: 0.26,
+          skills: [{ id: 'basic', name: 'Aero Slash', cd: 0, desc: 'Fast +15% TM', type: 'enemy' }, { id: 'electro_whip', name: 'Electro Whip', cd: 3, desc: 'Dmg + 35% Stun', type: 'enemy' }, { id: 'gale_burst', name: 'Elegant Egotist', cd: 4, desc: 'Airo -> Ocupete -> Keraino', type: 'aoe' }] },
+        { id: 'harpie_ocupete', name: 'Harpie Lady Ocupete', short: 'HL Ocupete', role: 'Fast Attacker', tags: ['Winged-Beast'], maxHp: 10100, maxProt: 7000, offense: 1340, speed: 144, critChance: 0.27,
+          skills: [{ id: 'basic', name: 'Twin Talon', cd: 0, desc: 'Dmg + Def↓', type: 'enemy' }, { id: 'electro_whip', name: 'Electro Whip', cd: 3, desc: 'Dmg + 35% Stun', type: 'enemy' }, { id: 'sky_dive', name: 'Cyber Shield', cd: 3, desc: 'Harpies +50% Shield', type: 'team' }] },
+        { id: 'harpie_keraino', name: 'Harpie Lady Keraino', short: 'HL Keraino', role: 'Fast Attacker', tags: ['Winged-Beast'], maxHp: 10200, maxProt: 7100, offense: 1380, speed: 145, critChance: 0.28,
+          skills: [{ id: 'basic', name: 'Razor Wing', cd: 0, desc: 'Crit strike', type: 'enemy' }, { id: 'electro_whip', name: 'Electro Whip', cd: 3, desc: 'Dmg + 35% Stun', type: 'enemy' }, { id: 'tempest', name: 'Harpie Feather Duster', cd: 4, desc: 'Reset enemy stats', type: 'aoe' }] },
+        { id: 'harpie_pet_dragon', name: 'Harpie Pet Dragon', short: 'Pet Dragon', role: 'Tank / Taunt', tags: ['Dragon'], maxHp: 15600, maxProt: 11800, offense: 1180, speed: 116, critChance: 0.18,
+          skills: [{ id: 'basic', name: 'Dragon Claw', cd: 0, desc: 'Solid dmg', type: 'enemy' }, { id: 'pet_taunt', name: 'Guardian Roar', cd: 3, desc: 'Taunt + Big Shd', type: 'self' }, { id: 'wing_crush', name: 'Wing Crush', cd: 4, desc: 'AoE + Def↓', type: 'aoe' }] },
+        { id: 'amazoness_sage', name: 'Amazoness Sage', short: 'A. Sage', role: 'Support / Healer', tags: ['Warrior'], maxHp: 11200, maxProt: 8400, offense: 980, speed: 134, critChance: 0.18,
+          skills: [{ id: 'basic', name: 'Vine Whip', cd: 0, desc: 'Light + Heal ally', type: 'enemy' }, { id: 'sage_heal', name: 'Forest Mend', cd: 3, desc: 'Team Heal + Shd', type: 'team' }, { id: 'purify', name: 'Wild Blessing', cd: 4, desc: 'Cleanse + TM', type: 'team' }] }
+      ]},
+      bakura: { name: 'Team Yami Bakura', units: [
+        { id: 'dark_necrofear', name: 'Dark Necrofear', short: 'Necrofear', role: 'Leader / Control', tags: ['Fiend'], maxHp: 12000, maxProt: 8600, offense: 1380, speed: 126, critChance: 0.24,
+          skills: [{ id: 'basic', name: 'Spirit Claw', cd: 0, desc: 'Dmg + Def↓', type: 'enemy' }, { id: 'sneaky_kill', name: 'Final Snatch', cd: 4, desc: '25% TKO (miss = 0 dmg)', type: 'enemy' }, { id: 'haunt', name: 'Destiny Board', cd: 4, desc: 'AoE + Slow', type: 'aoe' }] },
+        { id: 'earthbound_spirit', name: 'Earthbound Spirit', short: 'E. Spirit', role: 'Revenge Bruiser', tags: ['Fiend'], maxHp: 11400, maxProt: 7800, offense: 1320, speed: 122, critChance: 0.22,
+          skills: [{ id: 'basic', name: 'Cursed Touch', cd: 0, desc: 'Dmg + Burn', type: 'enemy' }, { id: 'revenge_hex', name: 'Grudge Hex', cd: 3, desc: 'Shield-pierce hit', type: 'enemy' }, { id: 'wail', name: 'Spirit Wail', cd: 4, desc: 'AoE + Def↓', type: 'aoe' }] },
+        { id: 'zorc', name: 'Zorc Necrophades', short: 'Zorc', role: 'Buff Flipper', tags: ['Fiend'], maxHp: 14800, maxProt: 10800, offense: 1520, speed: 114, critChance: 0.26,
+          skills: [{ id: 'basic', name: 'Abyssal Slam', cd: 0, desc: 'Solid dmg', type: 'enemy' }, { id: 'buff_flip', name: 'Dark Inversion', cd: 3, desc: 'Flips buffs to ↓', type: 'enemy' }, { id: 'doom_burst', name: 'Apocalypse Wave', cd: 4, desc: 'AoE + Flip buffs', type: 'aoe' }] },
+        { id: 'dark_ruler_hades', name: 'Dark Ruler Ha Des', short: 'Ha Des', role: 'Healer / Support', tags: ['Fiend'], maxHp: 13400, maxProt: 9600, offense: 1560, speed: 120, critChance: 0.27,
+          skills: [{ id: 'basic', name: 'Goblet of Ruin', cd: 0, desc: 'Basic dmg + Burn', type: 'enemy' }, { id: 'royal_treatment', name: 'Royal Treatment', cd: 4, desc: 'Team Heal + Shield', type: 'team' }, { id: 'overlord', name: 'Yami', cd: 4, desc: 'Team ATK↑ & DEF↑ (2t)', type: 'team' }] },
+        { id: 'doomcaliber_knight', name: 'Doomcaliber Knight', short: 'Doomcal.', role: 'Duelist / Counter', tags: ['Fiend'], maxHp: 12400, maxProt: 8800, offense: 1420, speed: 130, critChance: 0.25,
+          skills: [{ id: 'basic', name: 'Cursed Edge', cd: 0, desc: 'Dmg + Counter', type: 'enemy' }, { id: 'sneaky_kill', name: 'Soul Reap', cd: 4, desc: '25% TKO (miss = 0 dmg)', type: 'enemy' }, { id: 'guard_breaker', name: 'Doom Aegis', cd: 3, desc: 'Ctr + Shd + Off↑', type: 'self' }] }
+      ]}
+    };
+
+    // NEW STORY MODE MONSTERS (Starters, Evolutions, Starting 4, Fusions, Champions)
+    var STORY_MONSTERS = {
+      // Starting 4
+      celtic_guardian: { id: 'celtic_guardian', name: 'Celtic Guardian', short: 'Celtic G.', role: 'Starter Attacker', tags: ['Warrior'], maxHp: 8800, maxProt: 5800, offense: 1120, speed: 122, critChance: 0.20,
+        skills: [{ id: 'basic', name: 'Silver Blade Slash', cd: 0, desc: 'Normal attack', type: 'enemy' }, { id: 'berserker', name: 'Berserker', cd: 3, desc: 'Increase own ATK↑', type: 'self' }] },
+      beaver_warrior: { id: 'beaver_warrior', name: 'Beaver Warrior', short: 'Beaver W.', role: 'Starter Tank', tags: ['Beast-Warrior'], maxHp: 10800, maxProt: 7600, offense: 880, speed: 108, critChance: 0.14,
+        skills: [{ id: 'basic', name: 'Rodent Sword', cd: 0, desc: 'Normal attack', type: 'enemy' }, { id: 'scrappy', name: 'Scrappy Stand', cd: 3, desc: 'Taunt + small Shield', type: 'self' }] },
+      magician_of_faith: { id: 'magician_of_faith', name: 'Magician of Faith', short: 'M. of Faith', role: 'Starter Healer', tags: ['Spellcaster'], maxHp: 8600, maxProt: 6000, offense: 820, speed: 124, critChance: 0.16,
+        skills: [{ id: 'basic', name: 'Rainbow Blast', cd: 0, desc: 'Normal attack', type: 'enemy' }, { id: 'sanctuary', name: 'Sanctuary of Faith', cd: 3, desc: 'Heal & Shield all allies', type: 'team' }] },
+      cyber_commander: { id: 'cyber_commander', name: 'Cyber Commander', short: 'Cyber Cmd.', role: 'Starter Support', tags: ['Machine'], maxHp: 9000, maxProt: 6200, offense: 980, speed: 118, critChance: 0.18,
+        skills: [{ id: 'basic', name: 'Bazooka Blast', cd: 0, desc: 'Bonus dmg vs Shield', type: 'enemy' }, { id: 'rally', name: 'Commanding Rally', cd: 3, desc: 'Team ATK↑ & DEF↑', type: 'team' }] },
+
+      // 3 Starter Aces (2 moves)
+      gaia_knight: { id: 'gaia_knight', name: 'Gaia the Fierce Knight', short: 'Gaia', role: 'Balanced Striker', tags: ['Warrior'], evolvesTo: 'gaia_dragon_champion', maxHp: 10800, maxProt: 7200, offense: 1280, speed: 124, critChance: 0.22,
+        skills: [{ id: 'basic', name: 'Spiral Shaver', cd: 0, desc: 'Normal attack', type: 'enemy' }, { id: 'galloping', name: 'Galloping Charge', cd: 3, desc: 'Attack + SPD↑ & ATK↑', type: 'enemy' }] },
+      king_rex: { id: 'king_rex', name: 'Twin-Headed King Rex', short: 'King Rex', role: 'Bruiser / Tank', tags: ['Dinosaur'], evolvesTo: 'twin_headed_thunder_dragon', maxHp: 12200, maxProt: 8600, offense: 1160, speed: 112, critChance: 0.18,
+        skills: [{ id: 'basic', name: 'Foot Stomp', cd: 0, desc: 'Normal attack', type: 'enemy' }, { id: 'twin_taunt', name: 'Twin-Headed Taunt', cd: 3, desc: 'Taunt + Shield + 50% Ctr', type: 'self' }] },
+      great_moth: { id: 'great_moth', name: 'Great Moth', short: 'Great Moth', role: 'Debuff / Control', tags: ['Insect'], evolvesTo: 'perfectly_ultimate_great_moth', maxHp: 10400, maxProt: 7600, offense: 1040, speed: 126, critChance: 0.18,
+        skills: [{ id: 'basic', name: 'Moth Hurricane', cd: 0, desc: 'Normal attack', type: 'enemy' }, { id: 'molting', name: 'Molting Breeze', cd: 3, desc: 'Shield & Heal team', type: 'team' }] },
+
+      // 3 Evolved Starter Aces (3 moves)
+      gaia_dragon_champion: { id: 'gaia_dragon_champion', name: 'Gaia the Dragon Champion', short: 'Gaia Champ', role: 'Evolved Striker', tags: ['Dragon','Warrior'], maxHp: 12800, maxProt: 8800, offense: 1500, speed: 132, critChance: 0.26,
+        skills: [{ id: 'double_lance', name: 'Double Dragon Lance', cd: 0, desc: '2-hit attack', type: 'enemy' }, { id: 'spiral_blitz', name: 'Spiral Blitz', cd: 3, desc: 'Heavy Shield + HP hit', type: 'enemy' }, { id: 'gale_charge', name: 'Gale Force Charge', cd: 4, desc: 'Attack + SPD↑ & ATK↑', type: 'enemy' }] },
+      twin_headed_thunder_dragon: { id: 'twin_headed_thunder_dragon', name: 'Twin-Headed Thunder Dragon', short: 'Thunder Drg.', role: 'Evolved Bruiser', tags: ['Thunder','Dragon'], maxHp: 14600, maxProt: 10400, offense: 1380, speed: 118, critChance: 0.22,
+        skills: [{ id: 'twin_bolt', name: 'Twin Thunderbolt', cd: 0, desc: '2-hit attack', type: 'enemy' }, { id: 'electric_discharge', name: 'Electric Discharge', cd: 3, desc: 'AoE + 10% Stun each', type: 'aoe' }, { id: 'twin_taunt_stun', name: 'Twin-Headed Taunt', cd: 4, desc: 'Taunt + Shd + 50% Ctr (10% Stun)', type: 'self' }] },
+      perfectly_ultimate_great_moth: { id: 'perfectly_ultimate_great_moth', name: 'Perfectly Ultimate Great Moth', short: 'Ult. Moth', role: 'Evolved Control', tags: ['Insect'], maxHp: 12600, maxProt: 9400, offense: 1280, speed: 134, critChance: 0.24,
+        skills: [{ id: 'twin_wing', name: 'Twin Wing Gale', cd: 0, desc: '2-hit attack', type: 'enemy' }, { id: 'ult_hurricane', name: 'Ultimate Hurricane', cd: 3, desc: 'AoE + Slow + Def↓', type: 'aoe' }, { id: 'molting_cleanse', name: 'Molting Breeze', cd: 4, desc: 'Shield + Heal + Full Cleanse', type: 'team' }] },
+
+      // Fusions & New Drops
+      flame_wingman: { id: 'flame_wingman', name: 'E-HERO Flame Wingman', short: 'Flame Wing.', role: 'Fusion / Striker', tags: ['Warrior','E-HERO'], maxHp: 12600, maxProt: 8800, offense: 1480, speed: 130, critChance: 0.26,
+        skills: [{ id: 'infernal_rage', name: 'Infernal Rage', cd: 0, desc: 'Bonus vs Shield (E-HERO Assist)', type: 'enemy' }, { id: 'skydive_scorcher', name: 'Skydive Scorcher', cd: 3, desc: 'Heavy + Burn (E-HERO Assist)', type: 'enemy' }, { id: 'skyscraper', name: 'Skyscraper', cd: 4, desc: 'Team ATK↑ (E-HERO Assist)', type: 'team' }] },
+      neos: { id: 'neos', name: 'E-HERO Neos', short: 'Neos', role: 'Tower / Bruiser', tags: ['Warrior','E-HERO'], maxHp: 13800, maxProt: 9800, offense: 1520, speed: 128, critChance: 0.26,
+        skills: [{ id: 'cosmic_crush', name: 'Cosmic Crush', cd: 0, desc: 'Heavy + Def↓ (E-HERO Assist)', type: 'enemy' }, { id: 'pulse_burst', name: 'Pulse Burst', cd: 3, desc: 'AoE dmg (E-HERO Assist)', type: 'aoe' }, { id: 'neo_space', name: 'Force of Neo Space', cd: 4, desc: 'Taunt + Big Shield & Heal', type: 'self' }] },
+      black_skull_dragon: { id: 'black_skull_dragon', name: 'Black Skull Dragon', short: 'B. Skull Drg.', role: 'Fusion / Burn', tags: ['Dragon','Fiend'], maxHp: 13600, maxProt: 9400, offense: 1620, speed: 124, critChance: 0.28,
+        skills: [{ id: 'molten_fire', name: 'Molten Fire Ball', cd: 0, desc: 'Heavy + Burn (2t)', type: 'enemy' }, { id: 'hellfire_tempest', name: 'Hellfire Tempest', cd: 3, desc: 'AoE + Burn all', type: 'aoe' }, { id: 'dark_shroud', name: 'Dark Lightning Shroud', cd: 4, desc: 'Team DEF↑ + Evasion', type: 'team' }] },
+      dark_flare_knight: { id: 'dark_flare_knight', name: 'Dark Flare Knight', short: 'Dark Flare', role: 'Fusion / Protect', tags: ['Warrior','Spellcaster'], maxHp: 12800, maxProt: 9200, offense: 1440, speed: 128, critChance: 0.25,
+        skills: [{ id: 'black_flame_slash', name: 'Black Flame Slash', cd: 0, desc: 'Heavy + Burn (2t)', type: 'enemy' }, { id: 'zero_ward', name: 'Zero-Damage Ward', cd: 3, desc: 'Team 1-Hit Protect!', type: 'team' }, { id: 'obsidian_parry', name: 'Obsidian Parry', cd: 4, desc: 'Taunt + Shd + 50% Ctr', type: 'self' }] },
+
+      // Champions
+      gate_guardian: { id: 'gate_guardian', name: 'Gate Guardian', short: 'Gate Guard.', role: 'Champion / Tank', tags: ['Warrior','Thunder'], maxHp: 16800, maxProt: 12800, offense: 1580, speed: 114, critChance: 0.24,
+        skills: [{ id: 'auto_3hit', name: 'Automatic 3-Attack', cd: 0, desc: 'Guaranteed 3-hit strike', type: 'enemy' }, { id: 'fortress_wall', name: 'Fortress Wall', cd: 3, desc: 'Team 1-Hit Protect!', type: 'team' }, { id: 'gate_aoe', name: 'Gate AoE Attack', cd: 4, desc: 'AoE damage to all enemies', type: 'aoe' }] },
+      thousand_eyes_restrict: { id: 'thousand_eyes_restrict', name: 'Thousand-Eyes Restrict', short: 'T-Eyes Res.', role: 'Champion / Control', tags: ['Spellcaster'], maxHp: 13800, maxProt: 10200, offense: 1460, speed: 132, critChance: 0.26,
+        skills: [{ id: 'basic', name: 'Soul Drain', cd: 0, desc: 'Dmg + Heal (Relinquished)', type: 'enemy' }, { id: 'absorb', name: 'Absorb Monster', cd: 3, desc: 'Heavy Drain (Relinquished)', type: 'enemy' }, { id: 'ter_stun', name: 'Thousand-Eyes Gaze', cd: 4, desc: 'Stun ALL enemies (1t)', type: 'aoe' }] },
+      magician_of_black_chaos: { id: 'magician_of_black_chaos', name: 'Magician of Black Chaos', short: 'Black Chaos', role: 'Champion / Buffer', tags: ['Spellcaster'], maxHp: 14200, maxProt: 10400, offense: 1640, speed: 128, critChance: 0.30,
+        skills: [{ id: 'basic', name: 'Dark Burning Magic', cd: 0, desc: 'Regular attack', type: 'enemy' }, { id: 'chaos_scepter', name: 'Chaos Scepter Blast', cd: 3, desc: 'Heavy nuke on 1 enemy', type: 'enemy' }, { id: 'secrets_dark', name: 'Secrets of Dark Magic', cd: 4, desc: 'Team ATK↑ DEF↑ EVA SPD↑', type: 'team' }] },
+      blue_eyes_ultimate: { id: 'blue_eyes_ultimate', name: 'Blue-Eyes Ultimate Dragon', short: 'BEUD', role: 'Champion / Heavy', tags: ['Dragon'], maxHp: 16600, maxProt: 12200, offense: 1780, speed: 124, critChance: 0.30,
+        skills: [{ id: 'neutron_blast', name: 'Neutron Blast', cd: 0, desc: 'Heavy single-target hit', type: 'enemy' }, { id: 'ultimate_burst', name: 'Ultimate Burst', cd: 4, desc: 'Shield-busting AoE nuke', type: 'aoe' }, { id: 'dragon_pride', name: 'Dragon Pride', cd: 3, desc: 'Taunt + DEF↑ + ATK↑', type: 'self' }] },
+      cosmo_queen: { id: 'cosmo_queen', name: 'Cosmo Queen', short: 'Cosmo Q.', role: 'Champion / Healer', tags: ['Spellcaster'], maxHp: 14400, maxProt: 10600, offense: 1480, speed: 134, critChance: 0.26,
+        skills: [{ id: 'basic', name: 'Cosmic Nova', cd: 0, desc: 'Regular attack', type: 'enemy' }, { id: 'cosmic_cleanse', name: 'Cosmic Cleanse', cd: 3, desc: 'Remove all debuffs/Stun/Burn', type: 'team' }, { id: 'cosmic_force', name: 'Cosmic Force', cd: 4, desc: 'Huge team Heal & Shield', type: 'team' }] }
+    };
+
+    var ALL_PLAYABLE = {};
+    Object.keys(ROSTERS).forEach(function(tk) {
+      ROSTERS[tk].units.forEach(function(u) { ALL_PLAYABLE[u.id] = u; });
+    });
+    Object.keys(STORY_MONSTERS).forEach(function(k) { ALL_PLAYABLE[k] = STORY_MONSTERS[k]; });
+
+    // Basic Monsters Pool (86 monsters from CSV)
+    var BASIC_POOL = [{"id": "basic_horn_imp", "scene": "City Streets", "name": "Horn Imp", "cls": "Attacker", "move1": "Imp Horn Gore", "move2": "Fiend Sweep", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_silver_fang", "scene": "City Streets", "name": "Silver Fang", "cls": "Attacker", "move1": "Wolf Bite", "move2": "Pack Howl", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_ryu_kishin", "scene": "City Streets", "name": "Ryu-Kishin", "cls": "Attacker", "move1": "Gargoyle Claw", "move2": "Wing Dive", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_uraby", "scene": "City Streets", "name": "Uraby", "cls": "Attacker", "move1": "Raptor Claw", "move2": "Pack Rush", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_celtic_guardian", "scene": "City Streets", "name": "Celtic Guardian", "cls": "Attacker", "move1": "Elf Slash", "move2": "Blade Flurry", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_axe_raider", "scene": "City Streets", "name": "Axe Raider", "cls": "Attacker", "move1": "Heavy Cleave", "move2": "Raider Sweep", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_goblin_attack_force", "scene": "City Streets", "name": "Goblin Attack Force", "cls": "Attacker", "move1": "Spear Charge", "move2": "Horde Blitz", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_feral_imp", "scene": "City Streets", "name": "Feral Imp", "cls": "Tank", "move1": "Savage Scratch", "move2": "Alley Guard", "supportType": "Team Shield", "swarm": false}, {"id": "basic_beaver_warrior", "scene": "City Streets", "name": "Beaver Warrior", "cls": "Tank", "move1": "Rodent Slash", "move2": "Shield Stance", "supportType": "Team Shield", "swarm": false}, {"id": "basic_giant_soldier_of_stone", "scene": "City Streets", "name": "Giant Soldier of Stone", "cls": "Tank", "move1": "Stone Swing", "move2": "Fortress Wall", "supportType": "Team Shield", "swarm": false}, {"id": "basic_big_shield_gardna", "scene": "City Streets", "name": "Big Shield Gardna", "cls": "Tank", "move1": "Shield Bash", "move2": "Iron Bulwark", "supportType": "Team Shield", "swarm": false}, {"id": "basic_swamp_battleguard", "scene": "City Streets", "name": "Swamp Battleguard", "cls": "Tank", "move1": "Club Slam", "move2": "Marsh Guard", "supportType": "Team Shield", "swarm": false}, {"id": "basic_prevent_rat", "scene": "City Streets", "name": "Prevent Rat", "cls": "Tank", "move1": "Tail Whip", "move2": "Burrow Guard", "supportType": "Team Shield", "swarm": false}, {"id": "basic_skull_servant", "scene": "City Streets", "name": "Skull Servant", "cls": "Support", "move1": "Bone Poke", "move2": "Graveyard Call", "supportType": "Debuff", "swarm": false}, {"id": "basic_hourglass_of_life", "scene": "City Streets", "name": "Hourglass of Life", "cls": "Support", "move1": "Sand Strike", "move2": "Life Shift", "supportType": "Team Boost", "swarm": false}, {"id": "basic_thunder_kid", "scene": "City Streets", "name": "Thunder Kid", "cls": "Support", "move1": "Spark Tap", "move2": "Static Stun", "supportType": "Debuff", "swarm": false}, {"id": "basic_cyber_commander", "scene": "City Streets", "name": "Cyber Commander", "cls": "Support", "move1": "Baton Tap", "move2": "Tactical Rally", "supportType": "Team Boost", "swarm": false}, {"id": "basic_queens_knight", "scene": "City Streets", "name": "Queen's Knight", "cls": "Support", "move1": "Royal Thrust", "move2": "Court Rally", "supportType": "Team Boost", "swarm": false}, {"id": "basic_kings_knight", "scene": "City Streets", "name": "King's Knight", "cls": "Support", "move1": "Sovereign Slash", "move2": "Royal Boost", "supportType": "Team Boost", "swarm": false}, {"id": "basic_jacks_knight", "scene": "City Streets", "name": "Jack's Knight", "cls": "Support", "move1": "Noble Cut", "move2": "Knight's Call", "supportType": "Team Boost", "swarm": false}, {"id": "basic_mystical_elf", "scene": "City Streets", "name": "Mystical Elf", "cls": "Healer", "move1": "Mystic Bolt", "move2": "Song of Healing", "supportType": "Team Heal", "swarm": false}, {"id": "basic_magician_of_faith", "scene": "City Streets", "name": "Magician of Faith", "cls": "Healer", "move1": "Faith Spark", "move2": "Sacred Flip", "supportType": "Team Heal", "swarm": false}, {"id": "basic_petit_angel", "scene": "City Streets", "name": "Petit Angel", "cls": "Healer", "move1": "Tiny Beam", "move2": "Angel's Blessing", "supportType": "Team Heal", "swarm": false}, {"id": "basic_dice_jar", "scene": "Casino", "name": "Dice Jar", "cls": "Attacker", "move1": "Lucky Roll", "move2": "High Stakes Blast", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_jirai_gumo", "scene": "Casino", "name": "Jirai Gumo", "cls": "Attacker", "move1": "Spider Ambush", "move2": "Coin Toss Frenzy", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_rocket_warrior", "scene": "Casino", "name": "Rocket Warrior", "cls": "Attacker", "move1": "Invincible Bash", "move2": "Rocket Ram", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_steel_ogre_grotto_#1", "scene": "Casino", "name": "Steel Ogre Grotto #1", "cls": "Tank", "move1": "Steel Punch", "move2": "Iron Vault", "supportType": "Team Shield", "swarm": false}, {"id": "basic_millenium_shield", "scene": "Casino", "name": "Millenium Shield", "cls": "Tank", "move1": "Relic Bash", "move2": "Golden Aegis", "supportType": "Team Shield", "swarm": false}, {"id": "basic_graceful_dice", "scene": "Casino", "name": "Graceful Dice", "cls": "Support", "move1": "Die Toss", "move2": "Payout Surge", "supportType": "Team Boost", "swarm": false}, {"id": "basic_skull_dice", "scene": "Casino", "name": "Skull Dice", "cls": "Support", "move1": "Cursed Roll", "move2": "House Tax", "supportType": "Debuff", "swarm": false}, {"id": "basic_dian_keto_the_cure_master", "scene": "Casino", "name": "Dian Keto the Cure Master", "cls": "Healer", "move1": "Staff Tap", "move2": "Cure Elixir", "supportType": "Team Heal", "swarm": false}, {"id": "basic_marie_the_fallen_one", "scene": "Casino", "name": "Marie the Fallen One", "cls": "Healer", "move1": "Dark Feather", "move2": "Graveyard Mend", "supportType": "Team Heal", "swarm": false}, {"id": "basic_saggi_the_dark_clown", "scene": "Fun House", "name": "Saggi the Dark Clown", "cls": "Attacker", "move1": "Jester Jab", "move2": "Trickster Wave", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_bickuribox", "scene": "Fun House", "name": "Bickuribox", "cls": "Attacker", "move1": "Spring Bite", "move2": "Jack-in-the-Box Burst", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_dark_witch", "scene": "Fun House", "name": "Dark Witch", "cls": "Attacker", "move1": "Spear Bolt", "move2": "Mystic Sweep", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_rubber_shooter", "scene": "Fun House", "name": "Rubber Shooter", "cls": "Tank", "move1": "Bounce Shot", "move2": "Toy Barrier", "supportType": "Team Shield", "swarm": false}, {"id": "basic_illusionist_faceless_mage", "scene": "Fun House", "name": "Illusionist Faceless Mage", "cls": "Tank", "move1": "Mirage Clap", "move2": "Hall of Mirrors", "supportType": "Team Shield", "swarm": false}, {"id": "basic_battle_footballer", "scene": "Fun House", "name": "Battle Footballer", "cls": "Tank", "move1": "Helmet Blitz", "move2": "Tackle Wall", "supportType": "Team Shield", "swarm": false}, {"id": "basic_copycat", "scene": "Fun House", "name": "Copycat", "cls": "Support", "move1": "Mimic Tap", "move2": "Mirror Edge", "supportType": "Debuff", "swarm": false}, {"id": "basic_mystic_clown", "scene": "Fun House", "name": "Mystic Clown", "cls": "Support", "move1": "Wild Spin", "move2": "Carnival Hype", "supportType": "Team Boost", "swarm": false}, {"id": "basic_little_winguard", "scene": "Fun House", "name": "Little-Winguard", "cls": "Support", "move1": "Saber Tap", "move2": "Guard Shift", "supportType": "Team Boost", "swarm": false}, {"id": "basic_hane_hane", "scene": "Fun House", "name": "Hane-Hane", "cls": "Healer", "move1": "Feather Puff", "move2": "Bounce Remedy", "supportType": "Team Heal", "swarm": false}, {"id": "basic_winged_kuriboh", "scene": "Fun House", "name": "Winged Kuriboh", "cls": "Healer", "move1": "Sparkle Tap", "move2": "Fluffy Sanctuary", "supportType": "Team Heal", "swarm": false}, {"id": "basic_fairys_gift", "scene": "Fun House", "name": "Fairy's Gift", "cls": "Healer", "move1": "Sparkle Beam", "move2": "Gift of Grace", "supportType": "Team Heal", "swarm": false}, {"id": "basic_fairy_king_truesdale", "scene": "Fun House", "name": "Fairy King Truesdale", "cls": "Healer", "move1": "Vine Tap", "move2": "Sylvan Mend", "supportType": "Team Heal", "swarm": false}, {"id": "basic_armored_zombie", "scene": "Haunted House Swarm", "name": "Armored Zombie", "cls": "Attacker", "move1": "Rust Slash", "move2": "Undead Horde", "supportType": "AoE Attack", "swarm": true}, {"id": "basic_clown_zombie", "scene": "Haunted House Swarm", "name": "Clown Zombie", "cls": "Attacker", "move1": "Grave Slash", "move2": "Creepy Sweep", "supportType": "AoE Attack", "swarm": true}, {"id": "basic_mammoth_graveyard", "scene": "Haunted House Swarm", "name": "Mammoth Graveyard", "cls": "Attacker", "move1": "Tusk Slam", "move2": "Bone Stampede", "supportType": "AoE Attack", "swarm": true}, {"id": "basic_fiends_hand", "scene": "Haunted House Swarm", "name": "Fiend's Hand", "cls": "Attacker", "move1": "Crypt Grasp", "move2": "Claw Sweep", "supportType": "AoE Attack", "swarm": true}, {"id": "basic_dragon_zombie", "scene": "Haunted House Swarm", "name": "Dragon Zombie", "cls": "Tank", "move1": "Bone Breath", "move2": "Crypt Wall", "supportType": "Team Shield", "swarm": true}, {"id": "basic_call_of_the_mummy", "scene": "Haunted House Swarm", "name": "Call of the Mummy", "cls": "Tank", "move1": "Bandage Slam", "move2": "Tomb Guard", "supportType": "Team Shield", "swarm": true}, {"id": "basic_castle_of_dark_illusions", "scene": "Haunted House Swarm", "name": "Castle of Dark Illusions", "cls": "Support", "move1": "Shadow Ray", "move2": "Dread Mist", "supportType": "Debuff", "swarm": true}, {"id": "basic_pumpking_the_king_of_ghosts", "scene": "Haunted House Swarm", "name": "Pumpking the King of Ghosts", "cls": "Support", "move1": "Vine Lash", "move2": "Ghostly Rise", "supportType": "Team Boost", "swarm": true}, {"id": "basic_reaper_of_the_cards", "scene": "Haunted House Swarm", "name": "Reaper of the Cards", "cls": "Support", "move1": "Scythe Flip", "move2": "Trap Curse", "supportType": "Debuff", "swarm": true}, {"id": "basic_ghostrick_lantern", "scene": "Haunted House Swarm", "name": "Ghostrick Lantern", "cls": "Healer", "move1": "Lantern Flick", "move2": "Wisp Mend", "supportType": "Team Heal", "swarm": true}, {"id": "basic_spirit_of_the_breeze", "scene": "Haunted House Swarm", "name": "Spirit of the Breeze", "cls": "Healer", "move1": "Cold Gust", "move2": "Spectral Breeze", "supportType": "Team Heal", "swarm": true}, {"id": "basic_wall_shadow", "scene": "Labyrinth", "name": "Wall Shadow", "cls": "Attacker", "move1": "Shadow Ambush", "move2": "Corridor Sweep", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_ghoulungulate", "scene": "Labyrinth", "name": "Ghoulungulate", "cls": "Attacker", "move1": "Cave Swipe", "move2": "Rockslide Burst", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_winged_cleaver", "scene": "Labyrinth", "name": "Winged Cleaver", "cls": "Attacker", "move1": "Scythe Slash", "move2": "Twin Blade Sweep", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_dark_elf", "scene": "Labyrinth", "name": "Dark Elf", "cls": "Attacker", "move1": "Shadow Blade", "move2": "Dark Wave", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_man_eater_bug", "scene": "Labyrinth", "name": "Man-Eater Bug", "cls": "Attacker", "move1": "Chomp Ambush", "move2": "Pitfall Burst", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_flame_cerberus", "scene": "Labyrinth", "name": "Flame Cerberus", "cls": "Attacker", "move1": "Triple Bite", "move2": "Hellfire Burst", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_labyrinth_wall", "scene": "Labyrinth", "name": "Labyrinth Wall", "cls": "Tank", "move1": "Stone Crush", "move2": "Maze Bastion", "supportType": "Team Shield", "swarm": false}, {"id": "basic_crass_clown", "scene": "Labyrinth", "name": "Crass Clown", "cls": "Tank", "move1": "Flip Kick", "move2": "Guard Shift", "supportType": "Team Shield", "swarm": false}, {"id": "basic_lava_battleguard", "scene": "Labyrinth", "name": "Lava Battleguard", "cls": "Tank", "move1": "Magma Bash", "move2": "Molten Wall", "supportType": "Team Shield", "swarm": false}, {"id": "basic_total_defense_shogun", "scene": "Labyrinth", "name": "Total Defense Shogun", "cls": "Tank", "move1": "Katana Strike", "move2": "Iron Stance", "supportType": "Team Shield", "swarm": false}, {"id": "basic_shadow_ghoul", "scene": "Labyrinth", "name": "Shadow Ghoul", "cls": "Support", "move1": "Crypt Claw", "move2": "Tunnel Hex", "supportType": "Debuff", "swarm": false}, {"id": "basic_monster_eye", "scene": "Labyrinth", "name": "Monster Eye", "cls": "Support", "move1": "Gaze Beam", "move2": "Spotter Call", "supportType": "Team Boost", "swarm": false}, {"id": "basic_insect_queen", "scene": "Labyrinth", "name": "Insect Queen", "cls": "Support", "move1": "Stinger Ray", "move2": "Swarm Command", "supportType": "Team Boost", "swarm": false}, {"id": "basic_white_magical_hat", "scene": "Labyrinth", "name": "White Magical Hat", "cls": "Healer", "move1": "Hat Toss", "move2": "Trick Cure", "supportType": "Team Heal", "swarm": false}, {"id": "basic_goddess_with_the_third_eye", "scene": "Labyrinth", "name": "Goddess with the Third Eye", "cls": "Healer", "move1": "Mystic Stare", "move2": "Oracle Mend", "supportType": "Team Heal", "swarm": false}, {"id": "basic_mechanicalchaser", "scene": "KaibaCorp", "name": "Mechanicalchaser", "cls": "Attacker", "move1": "Laser Chase", "move2": "Servo Sweep", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_cyber_soldier", "scene": "KaibaCorp", "name": "Cyber Soldier", "cls": "Attacker", "move1": "Plasma Slash", "move2": "Circuit Burst", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_ancient_gear_soldier", "scene": "KaibaCorp", "name": "Ancient Gear Soldier", "cls": "Attacker", "move1": "Gear Shot", "move2": "Brass Barrage", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_pendulum_machine", "scene": "KaibaCorp", "name": "Pendulum Machine", "cls": "Attacker", "move1": "Blade Swing", "move2": "Saw Barrage", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_luster_dragon", "scene": "KaibaCorp", "name": "Luster Dragon", "cls": "Attacker", "move1": "Sapphire Fang", "move2": "Gem Breath", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_beta_the_magnet_warrior", "scene": "KaibaCorp", "name": "Beta the Magnet Warrior", "cls": "Attacker", "move1": "Magnet Slash", "move2": "Polar Burst", "supportType": "AoE Attack", "swarm": false}, {"id": "basic_armored_lizard", "scene": "KaibaCorp", "name": "Armored Lizard", "cls": "Tank", "move1": "Tail Whip", "move2": "Scale Plating", "supportType": "Team Shield", "swarm": false}, {"id": "basic_defender_the_magical_knight", "scene": "KaibaCorp", "name": "Defender the Magical Knight", "cls": "Tank", "move1": "Lance Jab", "move2": "Spell Wall", "supportType": "Team Shield", "swarm": false}, {"id": "basic_gamma_the_magnet_warrior", "scene": "KaibaCorp", "name": "Gamma the Magnet Warrior", "cls": "Tank", "move1": "Magnet Punch", "move2": "Shield Polarity", "supportType": "Team Shield", "swarm": false}, {"id": "basic_cannon_soldier", "scene": "KaibaCorp", "name": "Cannon Soldier", "cls": "Support", "move1": "Shell Shot", "move2": "Tactical Barrage", "supportType": "Debuff", "swarm": false}, {"id": "basic_judge_man", "scene": "KaibaCorp", "name": "Judge Man", "cls": "Support", "move1": "Gavel Strike", "move2": "Corporate Decree", "supportType": "Team Boost", "swarm": false}, {"id": "basic_cyber_stein", "scene": "KaibaCorp", "name": "Cyber-Stein", "cls": "Support", "move1": "Wrench Zap", "move2": "Fusion Surge", "supportType": "Team Boost", "swarm": false}, {"id": "basic_alpha_the_magnet_warrior", "scene": "KaibaCorp", "name": "Alpha the Magnet Warrior", "cls": "Support", "move1": "Magnet Tap", "move2": "Vector Sync", "supportType": "Team Boost", "swarm": false}, {"id": "basic_shining_angel", "scene": "KaibaCorp", "name": "Shining Angel", "cls": "Healer", "move1": "Halo Ray", "move2": "Reinforce Mend", "supportType": "Team Heal", "swarm": false}, {"id": "basic_marie_the_fallen_one", "scene": "KaibaCorp", "name": "Marie the Fallen One", "cls": "Healer", "move1": "Wing Flick", "move2": "Nano-Grace", "supportType": "Team Heal", "swarm": false}];
+
+    
+    BASIC_POOL.push(
+      {id:"basic_shadow_ghoul_elite",scene:"City Streets",name:"Alley Enforcer",cls:"Attacker",move1:"Pipe Strike",move2:"Street Sweep",supportType:"AoE Attack",swarm:false},
+      {id:"basic_mystic_tomato",scene:"Casino",name:"High-Roller Dealer",cls:"Support",move1:"Card Flick",move2:"House Edge",supportType:"Debuff",swarm:false},
+      {id:"basic_dream_clown",scene:"Fun House",name:"Mirror Jester",cls:"Support",move1:"Prank Toss",move2:"Hall Distortion",supportType:"Team Boost",swarm:false},
+      {id:"basic_skull_knight",scene:"Haunted House Swarm",name:"Skull Knight",cls:"Attacker",move1:"Bone Cleave",move2:"Crypt Charge",supportType:"AoE Attack",swarm:true},
+      {id:"basic_guardian_sphinx",scene:"Labyrinth",name:"Maze Warden",cls:"Tank",move1:"Stone Slam",move2:"Glyph Ward",supportType:"Team Shield",swarm:false},
+      {id:"basic_xyz_tank",scene:"KaibaCorp",name:"Security Drone MK-II",cls:"Tank",move1:"Pulse Ram",move2:"Firewall Grid",supportType:"Team Shield",swarm:false}
+    );
+
+    function createBasicUnit(rec, side, idx, scale) {
+      scale = scale || 1.0;
+      var baseHp = rec.cls === 'Tank' ? 9200 : (rec.cls === 'Healer' ? 7600 : 7800);
+      var baseProt = rec.cls === 'Tank' ? 6800 : 4800;
+      var baseOff = rec.cls === 'Attacker' ? 1020 : 820;
+      var baseSpd = rec.cls === 'Support' ? 122 : (rec.cls === 'Tank' ? 102 : 114);
+      var supDesc = rec.supportType === 'AoE Attack' ? 'AoE dmg' :
+                    rec.supportType === 'Team Shield' ? 'Team Shield' :
+                    rec.supportType === 'Team Heal' ? 'Team Heal' :
+                    rec.supportType === 'Team Boost' ? 'Team ATK↑/DEF↑' : 'Def↓ debuff';
+      var supType = rec.supportType === 'AoE Attack' ? 'aoe' : (rec.supportType === 'Debuff' ? 'enemy' : 'team');
+      return {
+        uid: side + '_' + rec.id + '_' + idx + '_' + Math.floor(Math.random()*9999),
+        id: rec.id, name: rec.name, short: rec.name.length > 11 ? rec.name.slice(0,10)+'.' : rec.name,
+        role: rec.cls + ' (Basic)', tags: [rec.cls], side: side, teamKey: 'basic',
+        baseMaxHp: Math.round(baseHp * scale), maxHp: Math.round(baseHp * scale), hp: Math.round(baseHp * scale),
+        baseMaxProt: Math.round(baseProt * scale), maxProt: Math.round(baseProt * scale), prot: Math.round(baseProt * scale),
+        baseOffense: Math.round(baseOff * scale), offense: Math.round(baseOff * scale),
+        baseSpeed: baseSpd, speed: baseSpd,
+        critChance: 0.14, counterChance: 0, dodgeChance: 0, ignoreTaunt: false, critImmune: false,
+        tm: Math.floor(Math.random() * 20), alive: true, buffs: {}, debuffs: {},
+        protectHits: 0, bakuraKoStacks: 0, blsHitStacks: 0, _koProcessed: false, isBoss: false,
+        supportType: rec.supportType,
+        skills: [
+          { id: 'basic', name: rec.move1 || 'Strike', cd: 0, desc: 'Basic attack', type: 'enemy', currentCd: 0 },
+          { id: 'basic_support', name: rec.move2 || rec.supportType, cd: 3, desc: supDesc, type: supType, currentCd: 0 }
+        ]
+      };
+    }
+
+    function pickRandomBasicFromScene(scene, count, side, scale) {
+      var pool = BASIC_POOL.filter(function(m) { return m.scene === scene; });
+      if (!pool.length) pool = BASIC_POOL;
+      var out = [];
+      for (var i = 0; i < count; i++) {
+        var rec = pool[Math.floor(Math.random() * pool.length)];
+        out.push(createBasicUnit(rec, side, i, scale));
+      }
+      return out;
+    }
+
+    // Leader Trait Tree (18 nodes, 2-capstone hybrid, max 19 LP at Lv 20)
+    var TRAIT_NODES = [
+      { id: 's1', branch: 'Striker', tier: 1, name: 'Sharp Edge', cost: 1, stat: '+8% ATK', desc: '+8% squad base ATK at battle start.', capstone: false },
+      { id: 's2', branch: 'Striker', tier: 1, name: 'Quick Draw', cost: 1, stat: '+10 Init TM', desc: 'Start battle with +10 Turn Meter.', capstone: false },
+      { id: 's3', branch: 'Striker', tier: 2, name: 'Precision Strike', cost: 1, stat: '+10% Crit', desc: '+10% Crit Rate for all attacks.', capstone: false },
+      { id: 's4', branch: 'Striker', tier: 2, name: 'Armor Piercer', cost: 1, stat: '+12% Shred', desc: 'Bonus shield shred on hits.', capstone: false },
+      { id: 's5', branch: 'Striker', tier: 3, name: "Executioner's Focus", cost: 1, stat: '+25% Crit DMG', desc: 'Crit multiplier +25%.', capstone: false },
+      { id: 's6', branch: 'Striker', tier: 4, name: 'Apex Overdrive', cost: 2, stat: 'CAPSTONE', desc: 'On KO: +20% ATK (2t) & +25 TM.', capstone: true },
+
+      { id: 'f1', branch: 'Fortress', tier: 1, name: 'Iron Plating', cost: 1, stat: '+10% DEF', desc: 'Take 10% less incoming damage.', capstone: false },
+      { id: 'f2', branch: 'Fortress', tier: 1, name: 'Vitality Surge', cost: 1, stat: '+12% HP', desc: '+12% Max HP for all squad units.', capstone: false },
+      { id: 'f3', branch: 'Fortress', tier: 2, name: 'Stalwart Guard', cost: 1, stat: '10% Block', desc: '10% chance to reduce hit by 40%.', capstone: false },
+      { id: 'f4', branch: 'Fortress', tier: 2, name: 'Field Medic', cost: 1, stat: '+4% HP/Turn', desc: 'Restore 4% Max HP at turn start.', capstone: false },
+      { id: 'f5', branch: 'Fortress', tier: 3, name: 'Unbreakable Will', cost: 1, stat: '+25% Res', desc: '25% chance to resist Stun/Burn.', capstone: false },
+      { id: 'f6', branch: 'Fortress', tier: 4, name: 'Aegis Bastion', cost: 2, stat: 'CAPSTONE', desc: 'Start with +30% Shield & 1-Hit Protect.', capstone: true },
+
+      { id: 't1', branch: 'Tactician', tier: 1, name: 'Battlefield Insight', cost: 1, stat: '+15% Start TM', desc: 'Fast opener Turn Meter boost.', capstone: false },
+      { id: 't2', branch: 'Tactician', tier: 1, name: 'Swift Orders', cost: 1, stat: '+8% SPD', desc: '+8% squad Speed.', capstone: false },
+      { id: 't3', branch: 'Tactician', tier: 2, name: 'Cooldown Mastery', cost: 1, stat: '-1 CD (min 1)', desc: 'Reduces special cooldowns by 1.', capstone: false },
+      { id: 't4', branch: 'Tactician', tier: 2, name: 'Flanking Command', cost: 1, stat: '+15% Debuff DMG', desc: '+15% dmg vs debuffed foes.', capstone: false },
+      { id: 't5', branch: 'Tactician', tier: 3, name: 'Resourceful Reserve', cost: 1, stat: '+20% Heal/Shd', desc: '+20% stronger heals & shields.', capstone: false },
+      { id: 't6', branch: 'Tactician', tier: 4, name: 'Grand Strategist', cost: 2, stat: 'CAPSTONE', desc: 'Allies deal +15% skill damage.', capstone: true }
+    ];
+
+    var XP_TABLE = [0,100,300,650,1150,1850,2800,4050,5650,7650,10150,13250,17050,21650,27150,33650,41250,50050,60150,71650];
+
+    function getLevelFromXp(xp) {
+      var lvl = 1;
+      for (var i = 0; i < XP_TABLE.length; i++) {
+        if (xp >= XP_TABLE[i]) lvl = i + 1;
+      }
+      return Math.min(20, lvl);
+    }
+
+    // Campaign Stages
+    var CAMPAIGN_STAGES = [
+      { id: 's1', act: 'Act 1', zone: '1. Streets & Alleys', name: 'Alley Punk', type: 'grunt', scene: 'City Streets', scale: 0.90, firstTokens: 1, rematchTokens: 1, xp: 150, req: null },
+      { id: 's2', act: 'Act 1', zone: '1. Streets & Alleys', name: 'Jaden (Mid-Boss)', type: 'boss', scene: 'City Streets', scale: 0.85, firstTokens: 4, rematchTokens: 2, xp: 350, req: 's1', squadIds: ['avian'], unlocksShop: ['burstinatrix', 'avian'] },
+      { id: 's3', act: 'Act 1', zone: '1. Streets & Alleys', name: 'Sidewalk Hustler & Lookout', type: 'grunt', scene: 'City Streets', scale: 0.96, firstTokens: 2, rematchTokens: 1, xp: 220, req: 's2' },
+      { id: 's4', act: 'Act 1', zone: '1. Streets & Alleys', name: 'Joey (District Boss)', type: 'boss', scene: 'City Streets', scale: 0.90, firstTokens: 4, rematchTokens: 2, xp: 450, req: 's3', squadIds: ['flame_swordsman'], unlocksShop: ['flame_swordsman'] },
+
+      { id: 's5', act: 'Act 1', zone: '2. The Casino', name: 'Dice Roll Encounter', type: 'event', eventKey: 'dice', req: 's4', firstTokens: 2, xp: 200 },
+      { id: 's6', act: 'Act 1', zone: '2. The Casino', name: 'Duke (Mid-Boss)', type: 'boss', scene: 'Casino', scale: 0.95, firstTokens: 4, rematchTokens: 2, xp: 500, req: 's5', squadIds: ['orgoth', 'blast_lizard'], unlocksShop: ['blast_lizard', 'spike_bot', 'clayman'] },
+      { id: 's7', act: 'Act 1', zone: '2. The Casino', name: 'Casino Slots (3 Spins)', type: 'event', eventKey: 'slots', req: 's6', firstTokens: 3, keyNum: 1, xp: 250 },
+      { id: 's8', act: 'Act 1', zone: '2. The Casino', name: 'Bandit Keith (District Boss)', type: 'boss', scene: 'Casino', scale: 1.00, firstTokens: 6, rematchTokens: 3, xp: 650, req: 's7', squadIds: ['slot_machine', 'machine_king', 'launcher_spider'], unlocksShop: ['machine_king', 'launcher_spider', 'red_eyes'] },
+
+      { id: 's9', act: 'Act 1', zone: '3. Fun House / Haunted Wing', name: 'Balloon Pop', type: 'event', eventKey: 'balloon', req: 's8', firstTokens: 2, xp: 250 },
+      { id: 's10', act: 'Act 1', zone: '3. Fun House / Haunted Wing', name: 'Pegasus (Scripted Loss)', type: 'scripted_loss', scene: 'Fun House', scale: 2.0, firstTokens: 0, rematchTokens: 0, xp: 300, req: 's9', squadIds: ['relinquished', 'toon_skull', 'toon_dmg', 'toon_blue_eyes', 'toon_mermaid'] },
+      { id: 's11', act: 'Act 1', zone: '3. Fun House / Haunted Wing', name: 'Haunted House Swarm', type: 'grunt', scene: 'Haunted House Swarm', scale: 0.98, firstTokens: 4, rematchTokens: 2, xp: 500, req: 's10' },
+      { id: 's12', act: 'Act 1', zone: '3. Fun House / Haunted Wing', name: 'Yami Bakura (District Boss)', type: 'boss', scene: 'Haunted House Swarm', scale: 1.06, firstTokens: 6, rematchTokens: 3, xp: 800, req: 's11', keyNum: 2, squadIds: ['dark_ruler_hades', 'earthbound_spirit', 'zorc'], unlocksShop: ['dark_ruler_hades', 'earthbound_spirit', 'zorc', 'time_wizard', 'slot_machine', 'tank_t34'] },
+
+      { id: 's13', act: 'Act 1', zone: '4. The Labyrinth', name: 'Puzzles & Riddles', type: 'event', eventKey: 'riddle', req: 's12', firstTokens: 3, xp: 300 },
+      { id: 's14', act: 'Act 1', zone: '4. The Labyrinth', name: 'Mai (Mid-Boss)', type: 'boss', scene: 'Labyrinth', scale: 1.08, firstTokens: 6, rematchTokens: 3, xp: 850, req: 's13', squadIds: ['harpie_ocupete', 'harpie_keraino', 'harpie_pet_dragon', 'amazoness_sage'], unlocksShop: ['harpie_ocupete', 'harpie_keraino'] },
+      { id: 's15', act: 'Act 1', zone: '4. The Labyrinth', name: 'Paradox Brothers (District Boss)', type: 'boss', scene: 'Labyrinth', scale: 1.12, firstTokens: 8, rematchTokens: 4, xp: 1000, req: 's14', keyNum: 3, evolveStarter: true, squadIds: ['gate_guardian'], unlocksShop: ['suijin', 'kazejin'] },
+
+      { id: 's16', act: 'Act 1', zone: "5. Kaiba's Building", name: 'KaibaCorp Duel Computer (Mirror)', type: 'mirror', scene: 'KaibaCorp', scale: 0.90, firstTokens: 8, rematchTokens: 2, xp: 900, req: 's15' },
+      { id: 's17', act: 'Act 1', zone: "5. Kaiba's Building", name: 'Yugi (Rival Boss)', type: 'boss', scene: 'KaibaCorp', scale: 1.15, firstTokens: 8, rematchTokens: 4, xp: 1150, req: 's16', squadIds: ['dark_magician', 'summoned_skull', 'kuriboh', 'dm_girl'], unlocksShop: ['dark_magician', 'kuriboh', 'dm_girl'] },
+      { id: 's18', act: 'Act 1', zone: "5. Kaiba's Building", name: 'Kaiba (Midpoint Twist Boss)', type: 'boss', scene: 'KaibaCorp', scale: 1.20, firstTokens: 10, rematchTokens: 5, xp: 1400, req: 's17', keyNum: 4, squadIds: ['blue_eyes', 'battle_ox', 'vorse_raider', 'x_head_cannon'], unlocksShop: ['battle_ox', 'vorse_raider', 'x_head_cannon', 'harpie_pet_dragon', 'amazoness_sage', 'summoned_skull'] },
+
+      { id: 's19', act: 'Act 2', zone: '6. Battle Tower', name: 'Tower Floors 1-10 (Checkpoint Gauntlet)', type: 'boss', scene: 'KaibaCorp', scale: 1.25, firstTokens: 12, rematchTokens: 6, xp: 1800, req: 's18', squadIds: ['neos', 'orgoth', 'barrel_dragon', 'jinzo', 'dark_necrofear'] },
+      { id: 's20', act: 'Act 2', zone: '6. Battle Tower (Penthouse)', name: 'Penthouse Challenger (Final Boss)', type: 'boss', scene: 'KaibaCorp', scale: 1.32, firstTokens: 20, rematchTokens: 10, xp: 3000, req: 's19', squadIds: ['blue_eyes_ultimate', 'metalzoa', 'thousand_eyes_restrict', 'magician_of_black_chaos', 'cosmo_queen'] }
+    ];
+
+    var FUSION_RECIPES = [
+      { target: 'flame_wingman', reqs: ['avian', 'burstinatrix'], fee: 6, desc: 'Non-consuming Collection Unlock' },
+      { target: 'black_skull_dragon', reqs: ['summoned_skull', 'red_eyes'], fee: 8, desc: 'Non-consuming Collection Unlock' },
+      { target: 'gate_guardian', reqs: ['sanga', 'suijin', 'kazejin'], fee: 10, desc: 'Non-consuming Collection Unlock' },
+      { target: 'dark_flare_knight', reqs: ['dark_magician', 'flame_swordsman'], fee: 8, desc: 'Non-consuming Collection Unlock' }
+    ];
+
+    var STORAGE_KEY = 'duel_squad_story_v1';
+    var save = {
+      starterChosen: false,
+      starterId: null,
+      starterEvolved: false,
+      tokens: 4,
+      xp: 0,
+      keys: [],
+      cleared: [],
+      ownedIds: [],
+      squadIds: [],
+      shopUnlocked: ['burstinatrix', 'avian'],
+      unlockedTraits: []
+    };
+
+    function loadSave() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') save = Object.assign(save, parsed);
+        }
+      } catch (e) {}
+    }
+    function persistSave() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (e) {}
+    }
+    function openResetStoryModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetStoryModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function confirmResetStory() {
+      save = {
+        starterChosen: false, starterId: null, starterEvolved: false,
+        tokens: 4, xp: 0, keys: [], cleared: [], ownedIds: [], squadIds: [],
+        shopUnlocked: ['burstinatrix', 'avian'], unlockedTraits: []
+      };
+      persistSave();
+      closeResetStoryModal();
+      renderHub();
+    }
+
+    function pickStarter(id) {
+      save.starterChosen = true;
+      save.starterId = id;
+      save.ownedIds = [id, 'celtic_guardian', 'beaver_warrior', 'cyber_commander', 'magician_of_faith'];
+      save.squadIds = save.ownedIds.slice();
+      persistSave();
+      triggerVanAndCityIntro(id);
+    }
+
+    function getSpentLp() {
+      return save.unlockedTraits.reduce(function(sum, tid) {
+        var n = TRAIT_NODES.find(function(x) { return x.id === tid; });
+        return sum + (n ? n.cost : 0);
+      }, 0);
+    }
+    function getAvailableLp() {
+      var lvl = getLevelFromXp(save.xp);
+      var totalLp = Math.max(0, lvl - 1);
+      return Math.max(0, totalLp - getSpentLp());
+    }
+    function hasTrait(tid) { return save.unlockedTraits.indexOf(tid) !== -1; }
+
+    function toggleTrait(tid) {
+      var node = TRAIT_NODES.find(function(x) { return x.id === tid; });
+      if (!node) return;
+      if (hasTrait(tid)) return; // use Respec to refund
+      if (getAvailableLp() < node.cost) return;
+      if (node.capstone) {
+        var activeCaps = save.unlockedTraits.filter(function(id) {
+          var n = TRAIT_NODES.find(function(x) { return x.id === id; });
+          return n && n.capstone;
+        }).length;
+        if (activeCaps >= 2) { alert('Max 2 active Capstones allowed (2-Capstone Hybrid rule)!'); return; }
+      }
+      save.unlockedTraits.push(tid);
+      persistSave();
+      renderTraitsPanel();
+      updateResourceBar();
+    }
+
+    function respecTraits() {
+      var lvl = getLevelFromXp(save.xp);
+      if (!save.unlockedTraits.length) return;
+      var cost = lvl === 10 ? 0 : 2;
+      if (save.tokens < cost) { alert('Need ' + cost + ' Tokens to respec (Free at Lv 10).'); return; }
+      save.tokens -= cost;
+      save.unlockedTraits = [];
+      persistSave();
+      renderTraitsPanel();
+      updateResourceBar();
+    }
+
+    function updateResourceBar() {
+      var lvl = getLevelFromXp(save.xp);
+      document.getElementById('resTokens').textContent = save.tokens;
+      document.getElementById('resLevel').textContent = lvl;
+      document.getElementById('resXp').textContent = save.xp;
+      document.getElementById('resLp').textContent = getAvailableLp();
+      document.getElementById('resKeys').textContent = save.keys.length;
+    }
+
+    var currentStoryTab = 'campaign';
+    function switchStoryTab(tab) {
+      currentStoryTab = tab;
+      ['campaign', 'squad', 'shop', 'traits'].forEach(function(t) {
+        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).className = (t === tab ? 'mode-tab active' : 'mode-tab');
+        document.getElementById(t + 'Panel').classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'campaign') renderCampaignPanel();
+      if (tab === 'squad') renderSquadPanel();
+      if (tab === 'shop') renderShopPanel();
+      if (tab === 'traits') renderTraitsPanel();
+    }
+
+    function renderHub() {
+      updateResourceBar();
+      if (!save.starterChosen) {
+        document.getElementById('introPanel').classList.remove('hidden');
+        document.getElementById('hubMain').classList.add('hidden');
+        var starters = ['gaia_knight', 'king_rex', 'great_moth'];
+        document.getElementById('starterChoiceGrid').innerHTML = starters.map(function(id) {
+          var m = STORY_MONSTERS[id];
+          return (
+            '<div class="starter-card" onclick="pickStarter(\'' + id + '\')">' +
+              '<div class="s-art">' + renderPortraitMarkup(id) + '</div>' +
+              '<div style="font-size:15px;font-weight:900;color:#fde68a;">' + m.name + '</div>' +
+              '<div style="font-size:11px;color:#67e8f9;font-weight:700;">' + m.role + '</div>' +
+              '<div style="font-size:10px;color:#cbd5e1;">' + m.skills.map(function(s){return '• ' + s.name + ': ' + s.desc;}).join('<br/>') + '</div>' +
+              '<button class="enter-btn" style="margin-top:6px;padding:8px;">CHOOSE</button>' +
+            '</div>'
+          );
+        }).join('');
+        return;
+      }
+      document.getElementById('introPanel').classList.add('hidden');
+      document.getElementById('hubMain').classList.remove('hidden');
+      switchStoryTab(currentStoryTab);
+    }
+
+    function renderCampaignPanel() {
+      var zones = [];
+      CAMPAIGN_STAGES.forEach(function(st) {
+        if (zones.indexOf(st.zone) === -1) zones.push(st.zone);
+      });
+      var html = zones.map(function(z) {
+        var list = CAMPAIGN_STAGES.filter(function(st) { return st.zone === z; });
+        return (
+          '<div class="section-card">' +
+            '<div class="section-title"><span>' + z + '</span><span style="color:#94a3b8;font-size:10px;">' + list[0].act + '</span></div>' +
+            '<div class="stage-grid">' +
+            list.map(function(st) {
+              var unlocked = !st.req || save.cleared.indexOf(st.req) !== -1;
+              var cleared = save.cleared.indexOf(st.id) !== -1;
+              var cls = 'stage-card' + (cleared ? ' cleared' : '') + (!unlocked ? ' locked' : '') + (st.type === 'boss' ? ' boss' : '');
+              var btnLabel = st.type === 'event' ? (cleared ? 'Replay' : 'Play') : (cleared ? 'Rematch' : 'Duel');
+              var reward = st.firstTokens + ' Tkn / ' + st.xp + ' XP' + (st.keyNum ? ' · Key #' + st.keyNum : '');
+              return (
+                '<div class="' + cls + '">' +
+                  '<div style="min-width:0;">' +
+                    '<div style="font-size:12px;font-weight:900;color:' + (cleared ? '#86efac' : (!unlocked ? '#94a3b8' : '#f8fafc')) + ';">' + (cleared ? '✓ ' : '') + (unlocked || cleared ? st.name : '????') + '</div>' +
+                    '<div style="font-size:10px;color:#94a3b8;">' + reward + '</div>' +
+                  '</div>' +
+                  '<button class="btn ' + (unlocked ? (st.type === 'boss' ? 'active-gold' : 'active-cyan') : '') + '" ' +
+                    (unlocked ? 'onclick="launchStage(\'' + st.id + '\')"' : 'disabled') + '>' + btnLabel + '</button>' +
+                '</div>'
+              );
+            }).join('') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+      document.getElementById('campaignPanel').innerHTML = html;
+    }
+
+    function toggleSquadMember(id) {
+      var idx = save.squadIds.indexOf(id);
+      if (idx !== -1) {
+        if (save.squadIds.length <= 1) return;
+        save.squadIds.splice(idx, 1);
+      } else {
+        if (save.squadIds.length >= 5) { alert('Your squad is full (5 monsters). Remove one first.'); return; }
+        save.squadIds.push(id);
+      }
+      persistSave();
+      renderSquadPanel();
+    }
+
+    function renderSquadPanel() {
+      var activeHtml = save.squadIds.map(function(id) {
+        var m = ALL_PLAYABLE[id];
+        return (
+          '<div class="mini-card in-squad" onclick="toggleSquadMember(\'' + id + '\')" style="cursor:pointer;">' +
+            '<div class="mini-card-head"><div class="mini-art">' + renderPortraitMarkup(id) + '</div><div><div style="font-weight:900;color:#fde68a;">' + m.short + '</div><div style="font-size:9px;color:#94a3b8;">' + m.role + '</div></div></div>' +
+            '<div style="font-size:9px;color:#86efac;">Active (Tap to bench)</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      var ownedHtml = save.ownedIds.map(function(id) {
+        var m = ALL_PLAYABLE[id];
+        if (!m) return '';
+        var inSq = save.squadIds.indexOf(id) !== -1;
+        return (
+          '<div class="mini-card ' + (inSq ? 'in-squad' : '') + '" onclick="toggleSquadMember(\'' + id + '\')" style="cursor:pointer;">' +
+            '<div class="mini-card-head"><div class="mini-art">' + renderPortraitMarkup(id) + '</div><div><div style="font-weight:900;">' + m.short + '</div><div style="font-size:9px;color:#94a3b8;">' + m.role + '</div></div></div>' +
+            '<div style="font-size:9px;color:#cbd5e1;">' + m.skills.map(function(s){return s.name;}).join(' · ') + '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      document.getElementById('squadPanel').innerHTML =
+        '<div class="section-card"><div class="section-title"><span>Active 5-Monster Squad (' + save.squadIds.length + '/5)</span><span style="color:#67e8f9;font-size:10px;">Tap to toggle</span></div><div class="squad-grid-5">' + activeHtml + '</div></div>' +
+        '<div class="section-card"><div class="section-title"><span>Owned Monsters (' + save.ownedIds.length + ')</span></div><div class="roster-grid">' + ownedHtml + '</div></div>';
+    }
+
+    function buyMonster(id, cost) {
+      if (save.ownedIds.indexOf(id) !== -1) return;
+      if (save.tokens < cost) { alert('Need ' + cost + ' Tokens!'); return; }
+      save.tokens -= cost;
+      save.ownedIds.push(id);
+      if (save.squadIds.length < 5) save.squadIds.push(id);
+      persistSave();
+      updateResourceBar();
+      renderShopPanel();
+    }
+
+    function unlockFusion(targetId, fee) {
+      if (save.ownedIds.indexOf(targetId) !== -1) return;
+      if (save.tokens < fee) { alert('Need ' + fee + ' Tokens!'); return; }
+      save.tokens -= fee;
+      save.ownedIds.push(targetId);
+      persistSave();
+      updateResourceBar();
+      renderShopPanel();
+    }
+
+    function renderShopPanel() {
+      var shopHtml = save.shopUnlocked.map(function(id) {
+        var m = ALL_PLAYABLE[id];
+        if (!m) return '';
+        var owned = save.ownedIds.indexOf(id) !== -1;
+        var cost = (m.role && m.role.indexOf('Champion') !== -1) ? 20 : ((m.role && m.role.indexOf('Fusion') !== -1) ? 14 : (m.tags && (m.tags.indexOf('Dragon') !== -1 || m.tags.indexOf('Fiend') !== -1) ? 10 : 6));
+        return (
+          '<div class="mini-card">' +
+            '<div class="mini-card-head"><div class="mini-art">' + renderPortraitMarkup(id) + '</div><div><div style="font-weight:900;">' + m.short + '</div><div style="font-size:9px;color:#94a3b8;">' + m.role + '</div></div></div>' +
+            '<button class="btn ' + (owned ? '' : 'active-gold') + '" ' + (owned ? 'disabled' : 'onclick="buyMonster(\'' + id + '\',' + cost + ')"') + '>' + (owned ? 'OWNED ✓' : 'Buy (' + cost + ' Tkn)') + '</button>' +
+          '</div>'
+        );
+      }).join('');
+
+      var fusionHtml = FUSION_RECIPES.map(function(f) {
+        var m = ALL_PLAYABLE[f.target];
+        var owned = save.ownedIds.indexOf(f.target) !== -1;
+        var hasMats = f.reqs.every(function(rid) { return save.ownedIds.indexOf(rid) !== -1; });
+        var matNames = f.reqs.map(function(rid) { return (ALL_PLAYABLE[rid] ? ALL_PLAYABLE[rid].short : rid); }).join(' + ');
+        return (
+          '<div class="mini-card">' +
+            '<div class="mini-card-head"><div class="mini-art">' + renderPortraitMarkup(f.target) + '</div><div><div style="font-weight:900;color:#fde68a;">' + m.name + '</div><div style="font-size:9px;color:#cbd5e1;">Requires: ' + matNames + '</div></div></div>' +
+            '<button class="btn ' + (owned ? '' : (hasMats ? 'active-cyan' : '')) + '" ' + ((owned || !hasMats) ? 'disabled' : 'onclick="unlockFusion(\'' + f.target + '\',' + f.fee + ')"') + '>' + (owned ? 'UNLOCKED ✓' : (hasMats ? 'Fuse (' + f.fee + ' Tkn)' : 'Missing Materials')) + '</button>' +
+          '</div>'
+        );
+      }).join('');
+
+      document.getElementById('shopPanel').innerHTML =
+        '<div class="section-card"><div class="section-title"><span>Token Shop</span><span style="color:#fde68a;">' + save.tokens + ' Tokens Available</span></div><div class="roster-grid">' + shopHtml + '</div></div>' +
+        '<div class="section-card"><div class="section-title"><span>Collection Fusions (Non-Consuming)</span></div><div class="roster-grid">' + fusionHtml + '</div></div>';
+    }
+
+    function renderTraitsPanel() {
+      var branches = ['Striker', 'Fortress', 'Tactician'];
+      var colors = { Striker: '#f43f5e', Fortress: '#38bdf8', Tactician: '#a855f7' };
+      var cols = branches.map(function(b) {
+        var nodes = TRAIT_NODES.filter(function(n) { return n.branch === b; });
+        return (
+          '<div class="tree-col">' +
+            '<div style="font-size:13px;font-weight:900;color:' + colors[b] + ';text-transform:uppercase;">' + b + ' Branch (7 LP)</div>' +
+            nodes.map(function(n) {
+              var on = hasTrait(n.id);
+              return (
+                '<div class="trait-node' + (on ? ' unlocked' : '') + (n.capstone ? ' capstone' : '') + '" onclick="toggleTrait(\'' + n.id + '\')">' +
+                  '<div><div style="font-weight:900;color:' + (on ? '#86efac' : (n.capstone ? '#fde68a' : '#f8fafc')) + ';">' + (n.capstone ? '★ ' : '') + n.name + '</div><div style="font-size:9px;color:#cbd5e1;">' + n.desc + '</div></div>' +
+                  '<div style="font-size:10px;font-weight:900;color:' + (on ? '#4ade80' : '#fde047') + ';flex-shrink:0;">' + (on ? 'ON' : n.cost + ' LP') + '</div>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>'
+        );
+      }).join('');
+      document.getElementById('traitsPanel').innerHTML =
+        '<div class="section-card"><div class="section-title"><span>Leader Trait Tree (2-Capstone Hybrid · Max 19 LP)</span><button class="btn danger" onclick="respecTraits()">Respec (2 Tkn · Free Lv10)</button></div>' +
+        '<div style="font-size:11px;color:#cbd5e1;">Available LP: <strong style="color:#d8b4fe;">' + getAvailableLp() + '</strong> · Spend LP across up to 2 full paths (7 LP each = 14 LP) + 5 flex LP at Lv 20.</div>' +
+        '<div class="tree-grid">' + cols + '</div></div>';
+    }
+
+    
+    // === PATCHES 1-15 ENGINE EXTENSIONS ===
+    var STORY_DIALOGUE = {
+      s2:  { speaker: 'Jaden Yuki', intro: 'Get your game on! Let us see if your squad can keep up with a real duel!', outro: 'Whoa, you actually hung in there! Take these tips and keep moving.' },
+      s4:  { speaker: 'Joey Wheeler', intro: 'Brooklyn rules, pal! Red-Eyes and I are gonna tear through your lineup.', outro: 'Alright, alright—you earned my respect. Watch your back in the Casino.' },
+      s6:  { speaker: 'Duke Devlin', intro: 'Welcome to my tables. Every roll here is calculated—let us see your luck.', outro: 'Huh. Looks like the house did not rig this one hard enough.' },
+      s8:  { speaker: 'Bandit Keith', intro: 'America is watching, rookie! My machines do not miss.', outro: 'Impossible... my slot engines were supposed to lock you out!' },
+      s10: { speaker: 'Maximillion Pegasus', intro: 'Oh, how delightfully predictable, duelist-boy. Your cards belong to the Toon World now.', outro: 'Sleep well in the shadows of the Haunted Wing...' },
+      s12: { speaker: 'Yami Bakura', intro: 'The darkness remembers every mistake you made. Let us count your final turns.', outro: 'Hmph... the Key is yours, though the real game has barely begun.' },
+      s14: { speaker: 'Mai Valentine', intro: 'Blink once and my Harpies already stripped your shields. Ready to lose?', outro: 'Not bad. Just do not let the Paradox Brothers box you in.' },
+      s15: { speaker: 'Paradox Brothers', intro: 'Two minds, one Labyrinth! Neither exit nor mercy awaits you here.', outro: 'The third Key is yours—and your Ace just felt the spark to evolve!' },
+      s17: { speaker: 'Yugi Muto', intro: 'I came here looking for answers, too. Show me the heart of your squad!', outro: 'You have real resolve. Kaiba is waiting at the top of the spire.' },
+      s18: { speaker: 'Seto Kaiba', intro: 'Pathetic. A glass city built for a third-rate deck—let me erase it.', outro: 'Tch... take the fourth Key. The Battle Tower doors are open.' },
+      s19: { speaker: 'Tower Warden', intro: 'Ten floors, ten trials. Every checkpoint remembers your scars.', outro: 'You cleared the gauntlet. One final door stands between you and the truth.' },
+      s20: { speaker: 'Shawn (The Mastermind)', intro: 'Konami never called, so I built the arena myself. Every key, every trap, every rigged spin—I set this whole tournament up for you, brother. Show me if you can beat me!', outro: 'You actually did it. Freedom is yours—and now you owe me a rematch in real life.' }
+    };
+
+    var towerState = { floor: 1, maxFloors: 10, checkpointFloor: 1 };
+    var dicePreDukeDuels = 2;
+    var balloonBonus = { archetype: 'Mixed', bonusTokens: 0, atkBuff: 0 };
+
+    var RIDDLE_BANK = [
+      { q: 'I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?', opts: ['An Echo', 'A Mirror', 'A Shadow'], ans: 0 },
+      { q: 'The more you take, the more you leave behind. What am I?', opts: ['Footsteps', 'Tokens', 'Life Points'], ans: 0 },
+      { q: 'I have cities, but no houses; mountains, but no trees; and water, but no fish. What am I?', opts: ['A Map', 'A Duel Disk', 'A Hologram'], ans: 0 }
+    ];
+
+    var _bubbleQueue = [];
+    var _bubbleIndex = 0;
+    var _bubbleOnDone = null;
+
+    function playStoryBubbles(bubbles, onDone) {
+      _bubbleQueue = bubbles || [];
+      _bubbleIndex = 0;
+      _bubbleOnDone = onDone || null;
+      if (!_bubbleQueue.length) { if (_bubbleOnDone) _bubbleOnDone(); return; }
+      document.getElementById('storyBubbleModal').classList.remove('hidden');
+      renderStoryBubble();
+    }
+    function renderStoryBubble() {
+      var b = _bubbleQueue[_bubbleIndex];
+      document.getElementById('bubbleSpeaker').textContent = b.speaker || 'CITY OF MIRRORS';
+      document.getElementById('bubbleText').textContent = b.text;
+      document.getElementById('bubbleProgress').textContent = (_bubbleIndex + 1) + ' / ' + _bubbleQueue.length;
+      var isLast = _bubbleIndex === _bubbleQueue.length - 1;
+      document.getElementById('bubbleContinueBtn').textContent = isLast ? (b.cta || 'CONTINUE →') : 'NEXT →';
+    }
+    function advanceStoryBubble() {
+      _bubbleIndex++;
+      if (_bubbleIndex >= _bubbleQueue.length) {
+        document.getElementById('storyBubbleModal').classList.add('hidden');
+        var cb = _bubbleOnDone;
+        _bubbleOnDone = null;
+        if (cb) cb();
+        return;
+      }
+      renderStoryBubble();
+    }
+
+    function startNewGameIntro() {
+      document.getElementById('titleGate').classList.add('hidden');
+      if (save.starterChosen) { renderHub(); return; }
+      playStoryBubbles([
+        { speaker: 'PARK BENCH', text: 'You are sitting on a park bench when you are approached by a shady man. He explains that they are recruiting the best duelists in the world for a tournament.' },
+        { speaker: 'THE RECRUITER', text: 'The winner receives 1 million dollars and rare Yu-Gi-Oh! cards from a private sponsor. This tournament will be like no other. If you choose to accept, bring this invitation to the meeting spot tonight. On the invitation, please write your Ace monster.' },
+        { speaker: 'INVITATION', text: 'The man walks away. Intrigued by the tournament and the prizes, you read over the invitation again and write your Ace card at the bottom.', cta: 'PICK ACE CARD →' }
+      ], function() {
+        renderHub();
+      });
+    }
+
+    function triggerVanAndCityIntro(aceId) {
+      var aceName = (ALL_PLAYABLE[aceId] && ALL_PLAYABLE[aceId].name) || 'your Ace';
+      playStoryBubbles([
+        { speaker: 'NIGHTFALL', text: 'That night you bring your invitation to the meeting spot. A van pulls up with dark tinted windows. The driver rolls down the window—it is so dark all you see is a gloved hand come out.' },
+        { speaker: 'COLD ROBOTIC VOICE', text: '"Invitation." You hand it over. The hand disappears back into the van. "Get in the back."' },
+        { speaker: 'THE VAN', text: 'The back sliding door opens. After a moment of hesitation, you climb in and the door clicks shut. The van pulls away, the air turns heavy, a strange smell drifts in, and your eyes go dark.' },
+        { speaker: 'LOUDSPEAKER', text: 'You open your eyes surrounded by massive glass skyscrapers, holding five cards: ' + aceName + ', Celtic Guardian, Beaver Warrior, Cyber Commander, and Magician of Faith. "Welcome to the City of Mirrors tournament. Claim the four City Keys to open the tower. Failure costs more than losing. Good luck."' }
+      ], function() {
+        renderHub();
+      });
+    }
+
+    function applyLeaderPassives(stage) {
+      var pLeader = units.find(function(u) { return u.alive && u.side === 'player'; });
+      var eLeader = units.find(function(u) { return u.alive && u.side === 'enemy'; });
+      if (pLeader) {
+        units.filter(function(u) { return u.alive && u.side === 'player'; }).forEach(function(a) {
+          a.offense = Math.round(a.offense * (1.06 + (balloonBonus.atkBuff || 0) * 0.04));
+        });
+      }
+      if (eLeader && stage) {
+        var bonus = stage.type === 'boss' ? 1.12 : 1.05;
+        units.filter(function(u) { return u.alive && u.side === 'enemy'; }).forEach(function(e) {
+          e.offense = Math.round(e.offense * bonus);
+          if (stage.id === 's20') e.protectHits = Math.max(e.protectHits || 0, 1);
+        });
+      }
+    }
+
+    function triggerElementalAssists(actor, target, allies, skill) {
+      if (!actor || !actor.alive || !target || !target.alive) return;
+      var actorTags = actor.tags || [];
+      var helper = allies.find(function(a) {
+        if (!a.alive || a.uid === actor.uid) return false;
+        var t = a.tags || [];
+        if (actorTags.indexOf('E-HERO') !== -1 && t.indexOf('E-HERO') !== -1) return true;
+        if (actor.id === 'dm_girl' && a.id === 'dark_magician') return true;
+        if (actor.id === 'flame_swordsman' && (a.id === 'red_eyes' || t.indexOf('Warrior') !== -1)) return true;
+        if (actorTags.indexOf('Winged-Beast') !== -1 && t.indexOf('Winged-Beast') !== -1) return true;
+        return false;
+      });
+      if (helper && skill && skill.type === 'enemy') {
+        if (typeof fireBeamVFX === 'function') fireBeamVFX(helper.uid, target.uid, '#38bdf8');
+        if (typeof showFloating === 'function') showFloating(helper.uid, 'ELEMENTAL ASSIST!', '#67e8f9');
+        if (typeof applyDamage === 'function') applyDamage(helper, target, 0.45);
+      }
+    }
+
+    // Event Minigames (Scripted zero-RNG Slots, Dice, Balloon, Riddles)
+    var activeStage = null;
+    function launchStage(stageId) {
+      var st = CAMPAIGN_STAGES.find(function(x) { return x.id === stageId; });
+      if (!st) return;
+      activeStage = st;
+      if (st.type === 'event') {
+        openEventModal(st);
+        return;
+      }
+      startStoryBattle(st);
+    }
+
+    function openEventModal(st) {
+      var modal = document.getElementById('eventModal');
+      var actions = document.getElementById('eventActions');
+      modal.classList.remove('hidden');
+      if (st.eventKey === 'slots') {
+        var spinCount = 0;
+        document.getElementById('eventIcon').textContent = '🎰';
+        document.getElementById('eventTitle').textContent = 'Casino Slots (3 Spins)';
+        document.getElementById('eventDesc').textContent = 'Spin 3 times to unlock City Key #1!';
+        function renderSpin() {
+          actions.innerHTML = '<button class="enter-btn" onclick="window._doSlotSpin()">SPIN (' + spinCount + '/3)</button>';
+        }
+        window._doSlotSpin = function() {
+          spinCount++;
+          if (spinCount === 1) { document.getElementById('eventDesc').textContent = 'Spin 1: 🍒 - 🔔 - 🍋 (So close! Spin again!)'; renderSpin(); }
+          else if (spinCount === 2) { document.getElementById('eventDesc').textContent = 'Spin 2: 7 - 7 - 🍋 (One more spin!)'; renderSpin(); }
+          else {
+            document.getElementById('eventDesc').textContent = 'Spin 3: 7 - 7 - 7 JACKPOT! You won City Key #1 & +' + st.firstTokens + ' Tokens!';
+            completeNonBattleStage(st);
+            actions.innerHTML = '<button class="enter-btn" onclick="document.getElementById(\'eventModal\').classList.add(\'hidden\');renderHub();">CLAIM &amp; RETURN</button>';
+          }
+        };
+        renderSpin();
+      } else {
+        document.getElementById('eventIcon').textContent = st.eventKey === 'dice' ? '🎲' : (st.eventKey === 'balloon' ? '🎈' : '❓');
+        document.getElementById('eventTitle').textContent = st.name;
+        document.getElementById('eventDesc').textContent = 'Complete this district event to earn +' + st.firstTokens + ' Tokens and +' + st.xp + ' XP!';
+        actions.innerHTML = '<button class="enter-btn" onclick="window._finishSimpleEvent()">COMPLETE EVENT</button>';
+        window._finishSimpleEvent = function() {
+          completeNonBattleStage(st);
+          modal.classList.add('hidden');
+          renderHub();
+        };
+      }
+    }
+
+    function completeNonBattleStage(st) {
+      var first = save.cleared.indexOf(st.id) === -1;
+      if (first) {
+        save.cleared.push(st.id);
+        save.tokens += st.firstTokens;
+        save.xp += st.xp;
+        if (st.keyNum && save.keys.indexOf(st.keyNum) === -1) save.keys.push(st.keyNum);
+      }
+      persistSave();
+    }
+
+    // SFX
+    var sfxEnabled = true, audioCtx = null;
+    function playSFX(type) {
+      if (!sfxEnabled) return;
+      try {
+        if (!audioCtx) { var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; audioCtx = new Ctx(); }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        var now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'hit') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(70, now + 0.14); gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15); osc.start(now); osc.stop(now + 0.16); }
+        else if (type === 'crit' || type === 'ult') { osc.type = 'square'; osc.frequency.setValueAtTime(type === 'ult' ? 420 : 340, now); osc.frequency.exponentialRampToValueAtTime(80, now + 0.25); gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26); osc.start(now); osc.stop(now + 0.27); }
+        else if (type === 'protect') { osc.type = 'sine'; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.16); gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18); osc.start(now); osc.stop(now + 0.19); }
+        else if (type === 'heal') { osc.type = 'triangle'; osc.frequency.setValueAtTime(360, now); osc.frequency.exponentialRampToValueAtTime(660, now + 0.2); gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22); osc.start(now); osc.stop(now + 0.23); }
+        else if (type === 'victory') { osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.12); osc.frequency.setValueAtTime(783.99, now + 0.24); gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55); osc.start(now); osc.stop(now + 0.56); }
+      } catch (e) {}
+    }
+    function toggleSFX() {
+      sfxEnabled = !sfxEnabled;
+      var btn = document.getElementById('sfxBtn');
+      btn.textContent = sfxEnabled ? '🔊' : '🔇';
+      btn.className = sfxEnabled ? 'btn active-green' : 'btn';
+    }
+
+    // Battle Engine
+    var battleSpeed = 1, autoBattle = false, units = [], activeUnit = null, targetEnemyUid = null;
+    var isAnimating = false, gameOver = false, totalTurns = 0, matchToken = 0;
+
+    function clonePlayable(tpl, side, idx, scale, applyTraits) {
+      scale = scale || 1.0;
+      var maxHp = Math.round(tpl.maxHp * scale);
+      var maxProt = Math.round(tpl.maxProt * scale);
+      var offense = Math.round(tpl.offense * scale);
+      var speed = tpl.speed;
+      var critChance = tpl.critChance || 0.20;
+      var tm = Math.floor(Math.random() * 20);
+      var protectHits = 0;
+
+      if (applyTraits) {
+        if (hasTrait('s1')) offense = Math.round(offense * 1.08);
+        if (hasTrait('s2')) tm += 10;
+        if (hasTrait('s3')) critChance = Math.min(0.95, critChance + 0.10);
+        if (hasTrait('f2')) maxHp = Math.round(maxHp * 1.12);
+        if (hasTrait('t1')) tm += 15;
+        if (hasTrait('t2')) speed = Math.round(speed * 1.08);
+        if (hasTrait('f6')) { maxProt = Math.round(maxProt * 1.30); protectHits = 1; }
+      }
+
+      var cdr = (applyTraits && hasTrait('t3')) ? 1 : 0;
+      return {
+        uid: side + '_' + tpl.id + '_' + idx + '_' + Math.floor(Math.random()*9999),
+        id: tpl.id, name: tpl.name, short: tpl.short || tpl.name, role: tpl.role || '',
+        tags: (tpl.tags || []).slice(), side: side, teamKey: 'story',
+        baseMaxHp: maxHp, maxHp: maxHp, hp: maxHp,
+        baseMaxProt: maxProt, maxProt: maxProt, prot: maxProt,
+        baseOffense: offense, offense: offense,
+        baseSpeed: speed, speed: speed,
+        critChance: critChance, counterChance: 0, dodgeChance: (activeStage && activeStage.type === 'scripted_loss' && side === 'enemy') ? 0.85 : 0,
+        ignoreTaunt: false, critImmune: false,
+        tm: tm, alive: true, buffs: {}, debuffs: {},
+        protectHits: protectHits,
+        bakuraKoStacks: 0, blsHitStacks: 0, _koProcessed: false, isBoss: false,
+        skills: tpl.skills.map(function(s) {
+          var cd = s.cd > 0 ? Math.max(1, s.cd - cdr) : 0;
+          return { id: s.id, name: s.name, cd: cd, desc: s.desc, type: s.type, currentCd: 0 };
+        })
+      };
+    }
+
+    function startStoryBattle(st) {
+      matchToken++;
+      var token = matchToken;
+      gameOver = false; isAnimating = false; activeUnit = null; totalTurns = 0;
+      units = [];
+
+      // Player squad
+      save.squadIds.forEach(function(id, i) {
+        var tpl = ALL_PLAYABLE[id];
+        if (tpl) units.push(clonePlayable(tpl, 'player', i, 1.0, true));
+      });
+
+      // Enemy squad
+      var stageEl = document.getElementById('arenaStage');
+      stageEl.classList.remove('holo-mirror');
+      if (st.type === 'mirror') {
+        stageEl.classList.add('holo-mirror');
+        save.squadIds.forEach(function(id, i) {
+          var tpl = ALL_PLAYABLE[id];
+          if (tpl) units.push(clonePlayable(tpl, 'enemy', i, st.scale || 0.9, false));
+        });
+      } else if (st.squadIds && st.squadIds.length) {
+        st.squadIds.forEach(function(id, i) {
+          var tpl = ALL_PLAYABLE[id];
+          if (tpl) units.push(clonePlayable(tpl, 'enemy', i, st.scale || 1.0, false));
+        });
+        var fill = 5 - st.squadIds.length;
+        if (fill > 0) units = units.concat(pickRandomBasicFromScene(st.scene, fill, 'enemy', st.scale || 1.0));
+      } else {
+        if (st.id === 's11') {
+        var hordeNames = ['Skull Servant', 'Skull Knight', 'Armored Zombie', 'Skull Knight', 'Armored Zombie'];
+        hordeNames.forEach(function(hn, idx) {
+          var sc = (st.scale || 0.98) + (idx >= 3 ? 0.12 : (idx >= 1 ? 0.06 : 0));
+          units.push(createBasicUnit({ id: 'horde_' + idx, scene: st.scene, name: hn, cls: idx === 0 ? 'Support' : 'Attacker', move1: 'Bone Slash', move2: 'Grave Swarm', supportType: 'AoE Attack', swarm: true }, 'enemy', idx, sc));
+        });
+      } else {
+        units = units.concat(pickRandomBasicFromScene(st.scene, 5, 'enemy', st.scale || 1.0));
+      }
+      }
+
+      var firstE = units.find(function(u) { return u.side === 'enemy'; });
+      targetEnemyUid = firstE ? firstE.uid : null;
+
+      document.getElementById('storyScreen').classList.add('hidden');
+      document.getElementById('endModal').classList.add('hidden');
+      document.getElementById('battleScreen').classList.remove('hidden');
+      document.getElementById('enemyTeamLabel').textContent = st.name.toUpperCase();
+      document.getElementById('playerTeamLabel').textContent = 'YOUR STORY SQUAD';
+      setLog('Encounter: ' + st.name + '!');
+      applyLeaderPassives(st);
+      renderArena();
+      playSFX('heal');
+      var dlg = STORY_DIALOGUE[st.id];
+      if (dlg) {
+        playStoryBubbles([{ speaker: dlg.speaker, text: dlg.intro, cta: 'DUEL!' }], function() {
+          if (token === matchToken && !gameOver) nextTurn();
+        });
+      } else {
+        setTimeout(function() { if (token === matchToken && !gameOver) nextTurn(); }, 280);
+      }
+    }
+
+    function rematchStage() { if (activeStage) startStoryBattle(activeStage); }
+    function returnToHub() {
+      matchToken++;
+      gameOver = true; autoBattle = false; isAnimating = false; activeUnit = null;
+      document.getElementById('autoBtn').className = 'btn';
+      document.getElementById('battleScreen').classList.add('hidden');
+      document.getElementById('endModal').classList.add('hidden');
+      document.getElementById('storyScreen').classList.remove('hidden');
+      renderHub();
+    }
+
+    function toggleSpeed() {
+      battleSpeed = battleSpeed === 1 ? 2 : 1;
+      var btn = document.getElementById('speedBtn');
+      btn.textContent = battleSpeed + 'x';
+      btn.className = battleSpeed === 2 ? 'btn active-gold' : 'btn active-cyan';
+    }
+    function toggleAuto() {
+      autoBattle = !autoBattle;
+      document.getElementById('autoBtn').className = autoBattle ? 'btn active-gold' : 'btn';
+      if (autoBattle && activeUnit && activeUnit.alive && activeUnit.side === 'player' && !isAnimating && !gameOver) {
+        setTimeout(function() { if (!gameOver && activeUnit && activeUnit.alive) runAI(activeUnit); }, 180);
+      }
+    }
+    function setLog(msg) { var el = document.getElementById('battleLog'); if (el) el.textContent = msg; }
+    function wait(ms) { return new Promise(function(resolve) { setTimeout(resolve, Math.max(60, ms / battleSpeed)); }); }
+
+    function fireBeamVFX(fromUid, toUid, color) {
+      var svg = document.getElementById('vfxOverlay'), f = document.getElementById('card_' + fromUid), t = document.getElementById('card_' + toUid);
+      if (!svg || !f || !t) return;
+      var r1 = f.getBoundingClientRect(), r2 = t.getBoundingClientRect(), ns = 'http://www.w3.org/2000/svg';
+      var line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', r1.left + r1.width / 2); line.setAttribute('y1', r1.top + r1.height / 2);
+      line.setAttribute('x2', r2.left + r2.width / 2); line.setAttribute('y2', r2.top + r2.height / 2);
+      line.setAttribute('stroke', color || '#38bdf8'); line.setAttribute('stroke-width', '7'); line.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(line);
+      setTimeout(function() { line.remove(); }, 250);
+    }
+    function showFloating(uid, text, color) {
+      var card = document.getElementById('card_' + uid);
+      if (!card) return;
+      var el = document.createElement('div');
+      el.className = 'floating-text'; el.style.color = color; el.textContent = text;
+      card.appendChild(el);
+      setTimeout(function() { el.remove(); }, 950);
+    }
+    function triggerFlash() { var fl = document.getElementById('flashLayer'); if (!fl) return; fl.classList.remove('screen-flash'); void fl.offsetWidth; fl.classList.add('screen-flash'); }
+    function shakeArena() { var bs = document.getElementById('battleScreen'); if (!bs) return; bs.classList.remove('anim-shake'); void bs.offsetWidth; bs.classList.add('anim-shake'); }
+
+    function getValidTargets(attacker) {
+      var opp = units.filter(function(u) { return u.alive && u.side !== attacker.side; });
+      if (attacker.ignoreTaunt) return opp;
+      var taunters = opp.filter(function(u) { return u.buffs.taunt > 0; });
+      return taunters.length > 0 ? taunters : opp;
+    }
+    function selectEnemyTarget(uid) {
+      if (!activeUnit || activeUnit.side !== 'player') { targetEnemyUid = uid; renderArena(); return; }
+      var valid = getValidTargets(activeUnit);
+      if (valid.some(function(u) { return u.uid === uid; })) { targetEnemyUid = uid; renderArena(); }
+      else showFloating(uid, 'TAUNTING!', '#fbbf24');
+    }
+
+    function checkBattleEnd() {
+      if (gameOver) return true;
+      var aliveP = units.filter(function(u) { return u.alive && u.side === 'player'; });
+      var aliveE = units.filter(function(u) { return u.alive && u.side === 'enemy'; });
+      if (aliveP.length === 0 || aliveE.length === 0) {
+        isAnimating = false; activeUnit = null;
+        endBattle(aliveE.length === 0);
+        return true;
+      }
+      return false;
+    }
+
+    async function nextTurn() {
+      var token = matchToken;
+      if (token !== matchToken || gameOver || checkBattleEnd()) return;
+      var ready = units.filter(function(u) { return u.alive && u.tm >= 100; });
+      var safety = 0;
+      while (ready.length === 0 && safety < 240) {
+        safety++;
+        units.forEach(function(u) {
+          if (!u.alive) return;
+          var spd = u.speed * (u.debuffs.slow > 0 ? 0.75 : 1.0);
+          if (u.buffs.speedUp > 0) spd *= 1.25;
+          u.tm += spd * 0.08;
+        });
+        ready = units.filter(function(u) { return u.alive && u.tm >= 100; });
+      }
+      ready.sort(function(a, b) { return b.tm - a.tm; });
+      activeUnit = ready[0];
+      activeUnit.tm = 0;
+      totalTurns++;
+      document.getElementById('turnCounter').textContent = totalTurns;
+
+      // Field Medic trait
+      if (activeUnit.side === 'player' && hasTrait('f4')) {
+        applyHeal(activeUnit, Math.round(activeUnit.maxHp * 0.04));
+      }
+
+      if (activeUnit.debuffs.burn > 0) {
+        activeUnit.debuffs.burn--;
+        var bDmg = Math.max(1, Math.round(activeUnit.maxHp * BURN_PCT));
+        activeUnit.hp = Math.max(0, activeUnit.hp - bDmg);
+        showFloating(activeUnit.uid, 'BURN ' + bDmg, '#fb923c');
+        if (activeUnit.debuffs.burn === 0) delete activeUnit.debuffs.burn;
+        if (activeUnit.hp <= 0) {
+          activeUnit.alive = false; activeUnit.tm = 0; activeUnit.buffs = {}; activeUnit.debuffs = {}; activeUnit.protectHits = 0;
+          showFloating(activeUnit.uid, 'BURN KO!', '#e11d48');
+          renderArena();
+          if (checkBattleEnd()) return;
+          await wait(300);
+          if (token === matchToken && !gameOver) nextTurn();
+          return;
+        }
+      }
+
+      activeUnit.skills.forEach(function(s) { if (s.currentCd > 0) s.currentCd--; });
+      var aliveE = units.filter(function(u) { return u.alive && u.side === 'enemy'; });
+      if (aliveE.length > 0 && !units.some(function(u) { return u.alive && u.uid === targetEnemyUid; })) targetEnemyUid = aliveE[0].uid;
+      renderArena();
+
+      if (activeUnit.debuffs.stun > 0) {
+        activeUnit.debuffs.stun--;
+        showFloating(activeUnit.uid, 'STUNNED!', '#fde047');
+        await wait(450);
+        if (token !== matchToken || gameOver) return;
+        tickStatuses(activeUnit);
+        if (checkBattleEnd()) return;
+        nextTurn();
+        return;
+      }
+
+      document.getElementById('turnIndicator').textContent = (activeUnit.side === 'player' ? '' : 'ENEMY: ') + activeUnit.short.toUpperCase() + "'S TURN";
+      if (activeUnit.side === 'enemy' || autoBattle) {
+        await wait(280);
+        if (token !== matchToken || gameOver || !activeUnit || !activeUnit.alive) return;
+        runAI(activeUnit);
+      } else {
+        renderActionBar();
+      }
+    }
+
+    function tickStatuses(u) {
+      ['offenseUp', 'defUp', 'speedUp', 'taunt', 'evasion', 'counter'].forEach(function(k) {
+        if (u.buffs[k] > 0) { u.buffs[k]--; if (u.buffs[k] === 0) delete u.buffs[k]; }
+      });
+      ['defDown', 'buffImmunity', 'abilityBlock', 'slow'].forEach(function(k) {
+        if (u.debuffs[k] > 0) { u.debuffs[k]--; if (u.debuffs[k] === 0) delete u.debuffs[k]; }
+      });
+    }
+
+    function grantBuff(t, key, turns) {
+      if (t.debuffs.buffImmunity > 0) { showFloating(t.uid, 'NO-BUF', '#94a3b8'); return; }
+      t.buffs[key] = Math.max(t.buffs[key] || 0, turns);
+    }
+
+    function grantOneHitProtect(t) {
+      if (!t || !t.alive) return;
+      t.protectHits = 1;
+      showFloating(t.uid, '🛡️ PROTECT (1-HIT)', '#fde047');
+      playSFX('protect');
+    }
+
+    function applyHeal(t, amt) {
+      if (!t || !t.alive) return;
+      if (t.side === 'player' && hasTrait('t5')) amt = Math.round(amt * 1.20);
+      var before = t.hp;
+      t.hp = Math.min(t.maxHp, t.hp + Math.max(1, amt));
+      showFloating(t.uid, '+' + (t.hp - before), '#4ade80');
+    }
+    function applyShield(t, amt) {
+      if (!t || !t.alive || t.maxProt <= 0) return;
+      if (t.side === 'player' && hasTrait('t5')) amt = Math.round(amt * 1.20);
+      var before = t.prot;
+      t.prot = Math.min(t.maxProt, t.prot + Math.max(1, amt));
+      showFloating(t.uid, '+' + (t.prot - before) + ' SHD', '#38bdf8');
+    }
+
+    function applyStun(target, turns) {
+      if (!target || !target.alive) return;
+      if (target.side === 'player' && hasTrait('f5') && Math.random() < 0.25) { showFloating(target.uid, 'RESIST!', '#86efac'); return; }
+      target.debuffs.stun = Math.max(target.debuffs.stun || 0, turns || 1);
+    }
+
+    function getEffectiveOffense(u) {
+      var stacks = Math.max(-2, Math.min(2, (u.buffs.offenseUp ? 1 : 0) - (u.debuffs.defDown ? 1 : 0)));
+      return u.offense * (1 + stacks * STAT_STACK_PCT);
+    }
+
+    function applyDamage(attacker, target, mult, opts) {
+      opts = opts || {};
+      if (!target || !target.alive) return 0;
+
+      // NEW: 1-HIT PROTECT CHECK (reduces hit to 0 and removes the counter/indicator)
+      if ((target.protectHits || 0) > 0) {
+        target.protectHits = 0;
+        showFloating(target.uid, 'BLOCKED! 0 DMG', '#fde047');
+        playSFX('protect');
+        return 0;
+      }
+
+      if (!opts.ignoreDodge && (target.buffs.evasion > 0 || Math.random() < target.dodgeChance)) {
+        if (target.buffs.evasion > 0) delete target.buffs.evasion;
+        showFloating(target.uid, 'DODGED!', '#67e8f9');
+        return 0;
+      }
+
+      var atk = getEffectiveOffense(attacker) * mult;
+      if (attacker.side === 'player' && hasTrait('t4') && Object.keys(target.debuffs).length > 0) atk *= 1.15;
+      if (attacker.side === 'player' && hasTrait('t6') && opts.isSkill) atk *= 1.15;
+      if (target.buffs.defUp > 0) atk *= 0.74;
+      if (target.debuffs.defDown > 0) atk *= 1.35;
+      if (target.side === 'player' && hasTrait('f1')) atk *= 0.90;
+      if (target.side === 'player' && hasTrait('f3') && Math.random() < 0.10) atk *= 0.60;
+
+      var isCrit = !target.critImmune && Math.random() < attacker.critChance;
+      if (isCrit) atk *= (attacker.side === 'player' && hasTrait('s5')) ? 1.80 : 1.55;
+      var dmg = Math.max(100, Math.round(atk * (0.92 + Math.random() * 0.16)));
+
+      var rem = dmg;
+      if (!opts.ignoreShield && target.maxProt > 0) {
+        if (opts.bonusVsShield && target.prot > 0) rem = Math.round(rem * 1.35);
+        if ((opts.protShred || (attacker.side === 'player' && hasTrait('s4'))) && target.prot > 0) {
+          target.prot = Math.max(0, target.prot - Math.round(target.maxProt * 0.15));
+        }
+        if (target.prot > 0) { var abs = Math.min(target.prot, rem); target.prot -= abs; rem -= abs; }
+      }
+      if (rem > 0) target.hp = Math.max(0, target.hp - rem);
+
+      var el = document.getElementById('card_' + target.uid);
+      if (el) { el.classList.remove('anim-hit'); void el.offsetWidth; el.classList.add('anim-hit'); }
+      showFloating(target.uid, isCrit ? 'CRIT ' + dmg + '!' : '' + dmg, isCrit ? '#fde047' : '#f43f5e');
+      playSFX(isCrit ? 'crit' : 'hit');
+      if (isCrit) { triggerFlash(); shakeArena(); }
+
+      if (target.hp <= 0) {
+        target.alive = false; target.tm = 0; target.buffs = {}; target.debuffs = {}; target.protectHits = 0;
+        showFloating(target.uid, 'KO!', '#e11d48');
+        if (attacker.side === 'player' && hasTrait('s6')) {
+          grantBuff(attacker, 'offenseUp', 2);
+          attacker.tm = Math.min(100, attacker.tm + 25);
+          showFloating(attacker.uid, 'OVERDRIVE!', '#fde047');
+        }
+      }
+      return dmg;
+    }
+
+    function isEHero(u) { return u && u.alive && u.tags && u.tags.indexOf('E-HERO') !== -1; }
+
+    async function useSkill(idx) {
+      var token = matchToken;
+      if (token !== matchToken || isAnimating || gameOver || !activeUnit || !activeUnit.alive) return;
+      var skill = activeUnit.skills[idx];
+      if (!skill || skill.currentCd > 0 || (idx > 0 && activeUnit.debuffs.abilityBlock > 0)) return;
+
+      isAnimating = true;
+      skill.currentCd = skill.cd;
+      renderActionBar();
+
+      var actor = activeUnit;
+      var validEnemies = getValidTargets(actor);
+      var target = actor.side === 'player'
+        ? (validEnemies.find(function(u) { return u.uid === targetEnemyUid; }) || validEnemies[0])
+        : validEnemies[Math.floor(Math.random() * validEnemies.length)];
+      var allies = units.filter(function(u) { return u.alive && u.side === actor.side; });
+
+      var actorEl = document.getElementById('card_' + actor.uid);
+      if (actorEl) { actorEl.classList.remove('anim-lunge-up', 'anim-lunge-down'); void actorEl.offsetWidth; actorEl.classList.add(actor.side === 'player' ? 'anim-lunge-up' : 'anim-lunge-down'); }
+      await wait(110);
+      if (token !== matchToken || gameOver) { isAnimating = false; return; }
+
+      var stage = document.getElementById('arenaStage');
+      if (skill.type === 'aoe') { stage.classList.add('cam-zoom'); playSFX('ult'); shakeArena(); triggerFlash(); }
+
+      // TEAM / PROTECT SKILLS
+      if (skill.id === 'fortress_wall' || skill.id === 'zero_ward') {
+        setLog(actor.name + ' casts ' + skill.name + ' — Team gains 1-Hit Protect!');
+        allies.forEach(function(a) { grantOneHitProtect(a); });
+      } else if (skill.id === 'secrets_dark') {
+        setLog(actor.name + ' casts Secrets of Dark Magic! (+ATK/DEF/EVA/SPD)');
+        allies.forEach(function(a) { grantBuff(a, 'offenseUp', 2); grantBuff(a, 'defUp', 2); grantBuff(a, 'evasion', 1); grantBuff(a, 'speedUp', 2); });
+        playSFX('heal');
+      } else if (skill.id === 'cosmic_cleanse') {
+        setLog(actor.name + ' casts Cosmic Cleanse! All debuffs removed.');
+        allies.forEach(function(a) { a.debuffs = {}; showFloating(a.uid, 'CLEANSED!', '#86efac'); });
+        playSFX('heal');
+      } else if (skill.id === 'cosmic_force') {
+        setLog(actor.name + ' casts Cosmic Force! Massive Heal & Shield.');
+        allies.forEach(function(a) { applyHeal(a, Math.round(a.maxHp * 0.40)); applyShield(a, Math.round(a.maxProt * 0.40)); });
+        playSFX('heal');
+      } else if (skill.id === 'molting' || skill.id === 'molting_cleanse' || skill.id === 'sanctuary') {
+        setLog(actor.name + ' casts ' + skill.name + '!');
+        allies.forEach(function(a) {
+          applyHeal(a, Math.round(a.maxHp * 0.25)); applyShield(a, Math.round(a.maxProt * 0.28));
+          if (skill.id === 'molting_cleanse') { a.debuffs = {}; showFloating(a.uid, 'CLEANSED!', '#86efac'); }
+        });
+        playSFX('heal');
+      } else if (skill.id === 'skyscraper') {
+        setLog(actor.name + ' activates Skyscraper! Team ATK↑');
+        allies.forEach(function(a) { grantBuff(a, 'offenseUp', 2); });
+        playSFX('heal');
+      } else if (skill.id === 'dark_shroud') {
+        setLog(actor.name + ' casts Dark Lightning Shroud! Team DEF↑ + EVA');
+        allies.forEach(function(a) { grantBuff(a, 'defUp', 2); grantBuff(a, 'evasion', 1); });
+        playSFX('heal');
+      } else if (skill.id === 'rally') {
+        setLog(actor.name + ' uses Commanding Rally! Team ATK↑ + DEF↑');
+        allies.forEach(function(a) { grantBuff(a, 'offenseUp', 2); grantBuff(a, 'defUp', 2); });
+        playSFX('heal');
+      } else if (skill.type === 'team') {
+        setLog(actor.name + ' uses ' + skill.name + '!');
+        playSFX('heal');
+        allies.forEach(function(a) {
+          if (actor.supportType === 'Team Shield') applyShield(a, Math.round(a.maxProt * 0.25));
+          else if (actor.supportType === 'Team Heal') applyHeal(a, Math.round(a.maxHp * 0.22));
+          else { grantBuff(a, 'offenseUp', 2); grantBuff(a, 'defUp', 2); }
+        });
+      }
+      // SELF SKILLS
+      else if (skill.type === 'self') {
+        setLog(actor.name + ' activates ' + skill.name + '!');
+        playSFX('heal');
+        if (skill.id === 'berserker') grantBuff(actor, 'offenseUp', 3);
+        else if (skill.id === 'scrappy') { grantBuff(actor, 'taunt', 2); applyShield(actor, Math.round(actor.maxProt * 0.25)); }
+        else if (skill.id === 'dragon_pride') { grantBuff(actor, 'taunt', 2); grantBuff(actor, 'defUp', 2); grantBuff(actor, 'offenseUp', 2); }
+        else if (skill.id === 'twin_taunt' || skill.id === 'twin_taunt_stun' || skill.id === 'obsidian_parry') {
+          grantBuff(actor, 'taunt', 2); applyShield(actor, Math.round(actor.maxProt * 0.35)); grantBuff(actor, 'counter', 2);
+          actor.counterChance = Math.max(actor.counterChance, 0.50);
+          if (skill.id === 'twin_taunt_stun') actor.stunOnCounter = true;
+        } else if (skill.id === 'neo_space') {
+          grantBuff(actor, 'taunt', 2); applyShield(actor, Math.round(actor.maxProt * 0.50)); applyHeal(actor, Math.round(actor.maxHp * 0.28));
+        } else { grantBuff(actor, 'offenseUp', 2); grantBuff(actor, 'defUp', 2); applyShield(actor, Math.round(actor.maxProt * 0.30)); }
+      }
+      // AOE SKILLS
+      else if (skill.type === 'aoe') {
+        setLog(actor.name + ' unleashes ' + skill.name + '!');
+        units.filter(function(u) { return u.alive && u.side !== actor.side; }).forEach(function(e) {
+          if (skill.id === 'ter_stun') {
+            fireBeamVFX(actor.uid, e.uid, '#f472b6');
+            applyStun(e, 1);
+            showFloating(e.uid, 'STUNNED!', '#fde047');
+            return;
+          }
+          fireBeamVFX(actor.uid, e.uid, '#38bdf8');
+          applyDamage(actor, e, skill.id === 'ultimate_burst' ? 1.45 : 1.0, {
+            isSkill: true,
+            bonusVsShield: skill.id === 'ultimate_burst',
+            protShred: skill.id === 'ultimate_burst'
+          });
+          if (e.alive && skill.id === 'electric_discharge' && Math.random() < 0.10) applyStun(e, 1);
+          if (e.alive && skill.id === 'ult_hurricane') { e.debuffs.slow = 2; e.debuffs.defDown = 2; }
+          if (e.alive && skill.id === 'hellfire_tempest') e.debuffs.burn = 2;
+        });
+      }
+      // SINGLE-TARGET ATTACKS
+      else if (target) {
+        if (skill.id === 'auto_3hit') {
+          setLog(actor.name + ' fires Automatic 3-Attack! (3 guaranteed hits)');
+          for (var h = 0; h < 3; h++) {
+            if (!target.alive) break;
+            fireBeamVFX(actor.uid, target.uid, '#fde047');
+            applyDamage(actor, target, 0.55, { isSkill: false });
+            await wait(100);
+          }
+        } else if (skill.id === 'double_lance' || skill.id === 'twin_bolt' || skill.id === 'twin_wing') {
+          setLog(actor.name + ' uses ' + skill.name + '! (2 hits)');
+          for (var k = 0; k < 2; k++) {
+            if (!target.alive) break;
+            fireBeamVFX(actor.uid, target.uid, '#38bdf8');
+            applyDamage(actor, target, 0.62, { isSkill: false });
+            await wait(100);
+          }
+        } else {
+          var mult = (skill.id === 'chaos_scepter' || skill.id === 'spiral_blitz' || skill.id === 'skydive_scorcher' || skill.id === 'molten_fire' || skill.id === 'black_flame_slash' || skill.id === 'neutron_blast') ? 1.50 : 1.0;
+          setLog(actor.name + ' uses ' + skill.name + '!');
+          fireBeamVFX(actor.uid, target.uid, actor.side === 'player' ? '#c084fc' : '#f43f5e');
+          var dealt = applyDamage(actor, target, mult, {
+            isSkill: idx > 0,
+            bonusVsShield: skill.id === 'infernal_rage' || (actor.id === 'cyber_commander' && skill.id === 'basic') || skill.id === 'spiral_blitz',
+            protShred: skill.id === 'spiral_blitz'
+          });
+          if (target.alive && (skill.id === 'skydive_scorcher' || skill.id === 'molten_fire' || skill.id === 'black_flame_slash')) target.debuffs.burn = 2;
+          if (target.alive && skill.id === 'cosmic_crush') target.debuffs.defDown = 2;
+          if (actor.alive && (skill.id === 'galloping' || skill.id === 'gale_charge')) { grantBuff(actor, 'speedUp', 2); grantBuff(actor, 'offenseUp', 2); }
+          if (actor.id === 'thousand_eyes_restrict' && dealt > 0) applyHeal(actor, Math.round(dealt * (skill.id === 'absorb' ? 0.50 : 0.30)));
+        }
+
+        triggerElementalAssists(actor, target, allies, skill);
+      // E-HERO Assist for Flame Wingman & Neos when another E-HERO is alive
+        if (isEHero(actor) && target.alive && (actor.id === 'flame_wingman' || actor.id === 'neos' || skill.id === 'infernal_rage' || skill.id === 'skydive_scorcher' || skill.id === 'cosmic_crush')) {
+          var helper = allies.find(function(a) { return a.uid !== actor.uid && isEHero(a); });
+          if (helper) {
+            await wait(120);
+            fireBeamVFX(helper.uid, target.uid, '#fde047');
+            showFloating(helper.uid, 'E-HERO ASSIST!', '#fde047');
+            applyDamage(helper, target, 0.55);
+          }
+        }
+      }
+
+      if (skill.type === 'aoe') setTimeout(function() { stage.classList.remove('cam-zoom'); }, 260);
+      renderArena();
+      if (token !== matchToken || gameOver || checkBattleEnd()) { isAnimating = false; return; }
+
+      // Counter-attack
+      if (actor.alive && target && target.alive && skill.type === 'enemy' && (target.buffs.counter > 0 || Math.random() < target.counterChance)) {
+        await wait(160);
+        if (token !== matchToken || gameOver) { isAnimating = false; return; }
+        showFloating(target.uid, 'COUNTER!', '#f59e0b');
+        fireBeamVFX(target.uid, actor.uid, '#f59e0b');
+        applyDamage(target, actor, 0.65);
+        if (target.stunOnCounter && actor.alive && Math.random() < 0.10) applyStun(actor, 1);
+        renderArena();
+        if (checkBattleEnd()) { isAnimating = false; return; }
+      }
+
+      if (actor.alive) tickStatuses(actor);
+      renderArena();
+      await wait(340);
+      if (token !== matchToken || gameOver || checkBattleEnd()) { isAnimating = false; return; }
+      isAnimating = false;
+      nextTurn();
+    }
+
+    function runAI(actor) {
+      if (!actor || !actor.alive || gameOver) return;
+      var chosen = 0;
+      for (var i = actor.skills.length - 1; i >= 1; i--) {
+        if (actor.skills[i].currentCd === 0 && !actor.debuffs.abilityBlock) { chosen = i; break; }
+      }
+      useSkill(chosen);
+    }
+
+    function renderBadges(u) {
+      var out = [];
+      if ((u.protectHits || 0) > 0) out.push('<span class="badge protect-badge">🛡️ 1-HIT</span>');
+      if (u.buffs.taunt) out.push('<span class="badge" style="background:#f59e0b;">TAUNT</span>');
+      if (u.buffs.offenseUp) out.push('<span class="badge" style="background:#22c55e;">OFF↑</span>');
+      if (u.buffs.defUp) out.push('<span class="badge" style="background:#38bdf8;">DEF↑</span>');
+      if (u.buffs.speedUp) out.push('<span class="badge" style="background:#34d399;">SPD↑</span>');
+      if (u.buffs.counter) out.push('<span class="badge" style="background:#c084fc;">CTR</span>');
+      if (u.buffs.evasion) out.push('<span class="badge" style="background:#67e8f9;">EVA</span>');
+      if (u.debuffs.slow) out.push('<span class="badge" style="background:#fb923c;">SPD↓</span>');
+      if (u.debuffs.burn) out.push('<span class="badge" style="background:#fb923c;">BURN</span>');
+      if (u.debuffs.stun) out.push('<span class="badge" style="background:#fde047;">STUN</span>');
+      if (u.debuffs.defDown) out.push('<span class="badge" style="background:#f43f5e;color:#fff;">DEF↓</span>');
+      return out.join('');
+    }
+
+    function buildCard(u) {
+      var isAct = activeUnit && activeUnit.uid === u.uid && u.alive;
+      var isTgt = u.side === 'enemy' && targetEnemyUid === u.uid && u.alive;
+      var hpPct = Math.round((u.hp / u.maxHp) * 100);
+      var protPct = u.maxProt > 0 ? Math.round((u.prot / u.maxProt) * 100) : 0;
+      var tmPct = Math.min(100, Math.round(u.tm));
+      var hpColor = hpPct > 50 ? '#22c55e' : (hpPct > 25 ? '#f59e0b' : '#f43f5e');
+      var hasProt = (u.protectHits || 0) > 0 && u.alive;
+      return (
+        '<div id="card_' + u.uid + '" ' +
+        (u.side === 'enemy' ? 'onclick="selectEnemyTarget(\'' + u.uid + '\')" ' : '') +
+        'class="unit-card ' + (u.side === 'player' ? 'player-card' : 'enemy-card') +
+        (hasProt ? ' has-protect' : '') + (isAct ? ' active-turn' : '') + (isTgt ? ' targeted' : '') + (!u.alive ? ' dead' : '') + '">' +
+        (hasProt ? '<div class="protect-overlay"></div>' : '') +
+        (isTgt ? '<div class="reticle">🎯</div>' : '') +
+        '<div class="badges-row">' + renderBadges(u) + '</div>' +
+        '<div class="portrait-wrap">' + renderPortraitMarkup(u.id) +
+        '<div class="unit-name-overlay">' + u.short + '</div></div>' +
+        '<div class="bars">' +
+        (u.maxProt > 0 ? '<div class="bar-track"><div class="bar-fill" style="width:' + protPct + '%;background:#38bdf8;"></div></div>' : '') +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + hpPct + '%;background:' + hpColor + ';"></div></div>' +
+        '<div class="bar-track tm-track"><div class="bar-fill" style="width:' + tmPct + '%;background:#f5b942;"></div></div>' +
+        '</div></div>'
+      );
+    }
+
+    function renderArena() {
+      document.getElementById('enemyGrid').innerHTML = units.filter(function(u) { return u.side === 'enemy'; }).map(buildCard).join('');
+      document.getElementById('playerGrid').innerHTML = units.filter(function(u) { return u.side === 'player'; }).map(buildCard).join('');
+      renderActionBar();
+    }
+
+    function renderActionBar() {
+      var box = document.getElementById('skillsContainer');
+      if (gameOver) { box.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-size:12px;color:#fde68a;padding:10px;">Battle Complete!</div>'; return; }
+      if (!activeUnit) return;
+      document.getElementById('activePortrait').innerHTML = renderPortraitMarkup(activeUnit.id);
+      document.getElementById('activeName').textContent = activeUnit.name;
+      document.getElementById('activeRole').textContent = activeUnit.side === 'player' ? activeUnit.role : 'Enemy Turn...';
+      if (activeUnit.side !== 'player' || autoBattle || isAnimating) {
+        box.innerHTML = '<div style="grid-column:1/-1;text-align:center;font-size:12px;color:#94a3b8;padding:10px;">' + (autoBattle ? 'Auto-Battle Active...' : 'Waiting for opponent...') + '</div>';
+        return;
+      }
+      box.innerHTML = activeUnit.skills.map(function(s, i) {
+        var ready = s.currentCd === 0 && !(i > 0 && activeUnit.debuffs.abilityBlock > 0);
+        return (
+          '<button class="skill-btn' + (i > 0 ? ' special' : '') + '" onclick="useSkill(' + i + ')" ' + (ready ? '' : 'disabled') + '>' +
+          '<div class="skill-top"><span class="skill-title">' + s.name + '</span>' +
+          (!ready ? '<span class="cd-pill">CD ' + s.currentCd + '</span>' : '') +
+          '</div><div class="skill-desc">' + s.desc + '</div></button>'
+        );
+      }).join('');
+    }
+
+    function endBattle(playerWon) {
+      if (gameOver) return;
+      gameOver = true; isAnimating = false; autoBattle = false; activeUnit = null;
+      document.getElementById('autoBtn').className = 'btn';
+      var st = activeStage;
+      var earnedTokens = 0, earnedXp = 0;
+
+      if (st && st.type === 'scripted_loss') {
+        document.getElementById('endIcon').textContent = '👁️';
+        document.getElementById('endTitle').textContent = 'DEFEATED — STORY ADVANCES';
+        document.getElementById('endSubtitle').textContent = 'Pegasus laughs and drops you into the Haunted Wing...';
+        if (save.cleared.indexOf(st.id) === -1) save.cleared.push(st.id);
+        earnedXp = st.xp || 300;
+        save.xp += earnedXp;
+        persistSave();
+      } else if (playerWon) {
+        playSFX('victory');
+        var first = st && save.cleared.indexOf(st.id) === -1;
+        earnedTokens = first ? st.firstTokens : (st.rematchTokens || st.firstTokens);
+        earnedXp = first ? st.xp : Math.round(st.xp * 0.4);
+        save.tokens += earnedTokens;
+        save.xp += earnedXp;
+        if (first) {
+          save.cleared.push(st.id);
+          if (st.keyNum && save.keys.indexOf(st.keyNum) === -1) save.keys.push(st.keyNum);
+          if (st.unlocksShop) {
+            st.unlocksShop.forEach(function(id) {
+              if (save.shopUnlocked.indexOf(id) === -1) save.shopUnlocked.push(id);
+            });
+          }
+          if (st.evolveStarter && !save.starterEvolved && save.starterId && STORY_MONSTERS[save.starterId]) {
+            var evoId = STORY_MONSTERS[save.starterId].evolvesTo;
+            if (evoId) {
+              save.starterEvolved = true;
+              var oIdx = save.ownedIds.indexOf(save.starterId);
+              if (oIdx !== -1) save.ownedIds[oIdx] = evoId; else save.ownedIds.push(evoId);
+              var sIdx = save.squadIds.indexOf(save.starterId);
+              if (sIdx !== -1) save.squadIds[sIdx] = evoId;
+              save.starterId = evoId;
+            }
+          }
+        }
+        persistSave();
+        document.getElementById('endIcon').textContent = '🏆';
+        document.getElementById('endTitle').textContent = 'VICTORY!';
+        document.getElementById('endSubtitle').textContent = first && st.evolveStarter
+          ? 'Starter Ace EVOLVED! City Key #3 acquired!'
+          : (first ? (st && STORY_DIALOGUE[st.id] ? STORY_DIALOGUE[st.id].outro : 'First clear bonus unlocked!') : 'Rematch rewards earned.');
+      } else {
+        document.getElementById('endIcon').textContent = '💀';
+        document.getElementById('endTitle').textContent = 'DEFEAT';
+        document.getElementById('endSubtitle').textContent = 'Upgrade your squad or traits and try again.';
+      }
+
+      document.getElementById('statTokens').textContent = '+' + earnedTokens;
+      document.getElementById('statXp').textContent = '+' + earnedXp;
+      document.getElementById('statTurns').textContent = totalTurns;
+      document.getElementById('endModal').classList.remove('hidden');
+    }
+
+    function initStoryGame() {
+      loadSave();
+      renderHub();
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStoryGame);
+    else initStoryGame();
+  </script>
+</body>
+</html>
